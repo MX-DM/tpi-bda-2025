@@ -1,0 +1,33 @@
+package com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.model;
+
+import jakarta.persistence.*;
+
+import java.time.LocalDate;
+
+@Entity
+@Table(name = "tarifa")
+public class Tarifa {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false)
+    private Double precioCombustibleLitro;
+
+    @Column(nullable = false)
+    private Double precioKmPorKg;
+
+    @Column(nullable = false)
+    private Double precioKmPorM3;
+
+    @Column(nullable = false)
+    private LocalDate fechaVigenciaInicio;
+
+    @Column(nullable = false)
+    private LocalDate fechaVigenciaFin;
+
+    @Column(nullable = false)
+    private Double precioPorTramo;
+}
+
