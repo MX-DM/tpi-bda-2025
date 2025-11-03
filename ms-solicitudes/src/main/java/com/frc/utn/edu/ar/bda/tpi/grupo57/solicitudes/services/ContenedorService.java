@@ -8,6 +8,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -24,6 +26,20 @@ public class ContenedorService {
     public Contenedor obtenerPorId(Long id) {
         return contenedorRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Contenedor no encontrado"));
+    }
+
+    public void eliminar(Long id) {
+        contenedorRepository.deleteById(id);
+    }
+
+    public List<Contenedor> obtenerTodos() {
+        return contenedorRepository.findAll();
+    }
+
+    public Contenedor modificarContenedor(Contenedor contenedor) {
+        contenedorRepository.findById(contenedor.getContenedorId())
+                .orElseThrow(() -> new EntityNotFoundException("Contenedor no encontrado"));
+        return contenedorRepository.save(contenedor);
     }
 }
 

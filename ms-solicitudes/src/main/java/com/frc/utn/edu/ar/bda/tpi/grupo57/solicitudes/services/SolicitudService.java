@@ -40,14 +40,13 @@ public class SolicitudService {
     /**
      * Cambia el estado de una solicitud existente.
      */
-    public Solicitud cambiarEstado(Integer solicitudId, String nuevoEstadoNombre) {
+    public Solicitud cambiarEstado(Long solicitudId, String nuevoEstadoNombre) {
         Solicitud solicitud = solicitudRepository.findById(solicitudId)
                 .orElseThrow(() -> new EntityNotFoundException("Solicitud no encontrada"));
 
         EstadoSolicitud nuevoEstado = estadoSolicitudService.obtenerPorNombre(nuevoEstadoNombre);
 
         solicitud.setEstadoSolicitud(nuevoEstado);
-        solicitud.setFechaActualizacion(LocalDateTime.now());
 
         return solicitudRepository.save(solicitud);
     }
@@ -67,12 +66,12 @@ public class SolicitudService {
     }
 
     @Transactional(readOnly = true)
-    public Solicitud obtenerPorId(Integer id) {
+    public Solicitud obtenerPorId(Long id) {
         return solicitudRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Solicitud no encontrada"));
     }
 
-    public void eliminar(Integer id) {
+    public void eliminar(Long id) {
         if (!solicitudRepository.existsById(id)) {
             throw new EntityNotFoundException("Solicitud no encontrada");
         }

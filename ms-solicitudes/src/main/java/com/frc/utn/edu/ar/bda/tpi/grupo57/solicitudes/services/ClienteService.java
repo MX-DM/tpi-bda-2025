@@ -7,6 +7,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -23,5 +25,20 @@ public class ClienteService {
     public Cliente obtenerPorId(Long id) {
         return clienteRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Cliente no encontrado"));
+    }
+
+    public void eliminar(Long id) {
+        clienteRepository.deleteById(id);
+    }
+
+    public List<Cliente> obtenerTodos() {
+        return clienteRepository.findAll();
+    }
+
+    public Cliente modificarCliente(Cliente clienteActualizado) {
+        clienteRepository.findById(clienteActualizado.getClienteId())
+                .orElseThrow(() -> new EntityNotFoundException("Cliente no encontrado"));
+
+        return clienteRepository.save(clienteActualizado);
     }
 }

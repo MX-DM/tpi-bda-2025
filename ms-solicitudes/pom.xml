@@ -8,11 +8,11 @@
 		<version>3.5.7</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
-	<groupId>com.frc.utn.edu.ar.bda.tpi.grupo57.logistica</groupId>
+	<groupId>com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes</groupId>
 	<artifactId>ms</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>demo</name>
-	<description>Demo project for Spring Boot</description>
+	<name>ms-solicitudes</name>
+	<description>Microservicio de Solicitudes de Logística de Contenedores</description>
 	<url/>
 	<licenses>
 		<license/>
