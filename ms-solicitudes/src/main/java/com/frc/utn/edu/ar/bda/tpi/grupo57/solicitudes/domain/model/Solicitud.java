@@ -3,6 +3,7 @@ package com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.model;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Table(name = "solicitud")
@@ -33,8 +34,13 @@ public class Solicitud {
     @Column(name = "ubicacion_destino_id", nullable = false)
     private Integer ubicacionDestinoId;
 
+    @Column(name = "ruta_id", nullable = false)
+    private Integer rutaId;
+
     private Double costoReal;
     private Double costoEstimado;
+
+    private LocalDateTime fechaCreacion;
 
     private LocalDateTime fechaHoraInicio;
     private LocalDateTime fechaHoraFinEstimada;
@@ -42,4 +48,13 @@ public class Solicitud {
 
     @Column(length = 100)
     private String notas;
+
+    public boolean puedeAvanzarA(String nuevoEstado) {
+        String actual = estadoSolicitud.getNombre();
+        return switch (actual) {
+            case "Pendiente" -> List.of("En proceso", "Cancelada").contains(nuevoEstado);
+            case "En proceso" -> List.of("Finalizada", "Cancelada").contains(nuevoEstado);
+            default -> false;
+        };
+    }
 }

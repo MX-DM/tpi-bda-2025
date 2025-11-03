@@ -19,4 +19,9 @@ public class EstadoSolicitud {
 
     @Column(length = 150)
     private String descripcion;
+
+    public EstadoSolicitud(String nombre, String descripcion) {
+        this.nombre = nombre;
+        this.descripcion = descripcion;
+    }
 }
