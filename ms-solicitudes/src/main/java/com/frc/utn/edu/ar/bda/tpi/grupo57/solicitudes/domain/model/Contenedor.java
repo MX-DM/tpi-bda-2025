@@ -14,7 +14,7 @@ public class Contenedor {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long contenedorId;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "estado_contenedor_id", nullable = false)
     private EstadoContenedor estadoContenedor;
 

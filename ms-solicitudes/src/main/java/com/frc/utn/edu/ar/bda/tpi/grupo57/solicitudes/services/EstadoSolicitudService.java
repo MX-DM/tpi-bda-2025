@@ -24,17 +24,4 @@ public class EstadoSolicitudService {
                 .orElseThrow(() -> new EntityNotFoundException("EstadoSolicitud no encontrado: " + nombre));
     }
 
-    /**
-     * Inicializa los estados por defecto al iniciar la aplicación.
-     */
-    @PostConstruct
-    public void inicializarEstados() {
-        List<String> nombres = List.of("Pendiente", "En proceso", "Finalizada", "Cancelada");
-        List<String> descripciones = List.of("Pendiente", "En proceso", "Finalizada", "Cancelada");
-        for(var i = 0; i < nombres.size(); i++) {
-            int finalI = i;
-            estadoSolicitudRepository.findByNombre(nombres.get(i))
-                    .orElseGet(() -> estadoSolicitudRepository.save(new EstadoSolicitud(nombres.get(finalI), descripciones.get(finalI))));
-        }
-    }
 }

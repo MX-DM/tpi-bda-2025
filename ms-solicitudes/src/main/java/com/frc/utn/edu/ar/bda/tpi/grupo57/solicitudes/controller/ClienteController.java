@@ -9,7 +9,7 @@ import java.util.List;
 @RequestMapping("/cliente")
 public class ClienteController {
 
-    ClienteService clienteService;
+    private final ClienteService clienteService;
 
     public ClienteController(ClienteService clienteService) {
         this.clienteService = clienteService;

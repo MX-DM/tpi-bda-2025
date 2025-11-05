@@ -10,6 +10,12 @@ import lombok.*;
 @AllArgsConstructor
 public class EstadoSolicitud {
 
+    public static String EnBorrador = "EnBorrador";
+    public static String Programada = "Programada";
+    public static String EnTransito = "EnTransito";
+    public static String Entregada = "Entregada";
+    public static String Cancelada = "Cancelada";
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long estadoSolicitudId;

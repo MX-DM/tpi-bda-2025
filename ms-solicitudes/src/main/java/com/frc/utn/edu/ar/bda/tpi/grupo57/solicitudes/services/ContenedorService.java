@@ -1,25 +1,40 @@
 package com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.services;
 
 
+import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.dto.ContenedorDetalleDTO;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.dto.HistorialEstadoDTO;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.model.Contenedor;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.model.EstadoContenedor;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.model.HistorialEstadoContenedor;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.repository.ContenedorRepository;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.repository.HistorialEstadoContenedorRepository;
 import jakarta.persistence.EntityNotFoundException;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class ContenedorService {
 
     private final ContenedorRepository contenedorRepository;
+    private final HistorialEstadoContenedorRepository historialRepository;
+    private final EstadoContenedorService estadoContenedorService;
+
+    public ContenedorService(ContenedorRepository contenedorRepository,
+                             HistorialEstadoContenedorRepository historialRepository, EstadoContenedorService estadoContenedorService) {
+        this.contenedorRepository = contenedorRepository;
+        this.historialRepository = historialRepository;
+        this.estadoContenedorService = estadoContenedorService;
+    }
 
     public Contenedor obtenerOCrear(Contenedor contenedor) {
         return contenedorRepository.findById(contenedor.getContenedorId())
-                .orElseGet(() -> contenedorRepository.save(contenedor));
+                .orElseGet(() -> {
+                    contenedor.setEstadoContenedor(estadoContenedorService.obtenerPorNombre(EstadoContenedor.EnEspera));
+                    return contenedorRepository.save(contenedor);
+                });
     }
 
     @Transactional(readOnly = true)
@@ -40,6 +55,38 @@ public class ContenedorService {
         contenedorRepository.findById(contenedor.getContenedorId())
                 .orElseThrow(() -> new EntityNotFoundException("Contenedor no encontrado"));
         return contenedorRepository.save(contenedor);
+    }
+
+    public ContenedorDetalleDTO obtenerContenedorConHistorial(Long id) {
+        Contenedor contenedor = contenedorRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Contenedor no encontrado"));
+
+        List<HistorialEstadoContenedor> historiales = historialRepository
+                .findByContenedorIdOrderByFechaInicioAsc(id);
+
+        ContenedorDetalleDTO dto = new ContenedorDetalleDTO();
+        dto.setId(contenedor.getContenedorId());
+        dto.setPesoKg(contenedor.getPesoKg());
+        dto.setVolumenM3(contenedor.getVolumenM3());
+        dto.setEstadoActual(contenedor.getEstadoContenedor().getNombre());
+
+        dto.setHistorial(
+                historiales.stream()
+                        .map(h -> {
+                            HistorialEstadoDTO hd = new HistorialEstadoDTO();
+                            hd.setEstado(h.getEstadoContenedor().getNombre());
+                            hd.setFechaInicio(h.getFechaInicio());
+                            hd.setFechaFin(h.getFechaFin());
+                            return hd;
+                        })
+                        .toList()
+        );
+
+        return dto;
+    }
+
+    public boolean existsById(Long id) {
+        return contenedorRepository.existsById(id);
     }
 }
 

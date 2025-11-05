@@ -1,6 +1,11 @@
 package com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.services;
 
+import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.dto.ContenedorDetalleDTO;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.dto.HistorialEstadoDTO;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.dto.SolicitudCreacionDTO;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.dto.SolicitudDTO;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.model.*;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.exception.SolicitudInvalidaException;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.repository.*;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -8,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -20,21 +26,44 @@ public class SolicitudService {
     private final ClienteService clienteService;
     private final ContenedorService contenedorService;
     private final EstadoSolicitudService estadoSolicitudService;
+    private final EstadoContenedorService estadoContenedorService;
 
     /**
      * Crea una nueva solicitud con estado inicial "Pendiente".
      */
-    public Solicitud crearSolicitud(Solicitud solicitud) {
-        Cliente cliente = clienteService.obtenerOCrear(solicitud.getCliente());
-        Contenedor contenedor = contenedorService.obtenerOCrear(solicitud.getContenedor());
-        EstadoSolicitud estadoInicial = estadoSolicitudService.obtenerPorNombre("Pendiente");
+    public SolicitudDTO crearSolicitud(SolicitudCreacionDTO solicitudCreacion) {
 
+        Cliente cliente = new Cliente();
+        cliente.setApellido(solicitudCreacion.getCliente().getApellido());
+        cliente.setNombre(solicitudCreacion.getCliente().getNombre());
+        cliente.setTelefono(solicitudCreacion.getCliente().getTelefono());
+        cliente.setClienteId(solicitudCreacion.getCliente().getClienteId());
+
+        Contenedor contenedor = new Contenedor();
+        contenedor.setEstadoContenedor(estadoContenedorService.obtenerPorNombre(EstadoContenedor.EnEspera));
+        contenedor.setPesoKg(solicitudCreacion.getContenedor().getPesoKg());
+        contenedor.setVolumenM3(solicitudCreacion.getContenedor().getVolumenM3());
+
+        // Debo mandar acá un POST a ms-logistica a la ruta /api/ubicacion
+        // para crear el origen y el destino y guardar sus IDs
+        Long[] ids = new Long[2]; // acá iria la consulta
+        Long idOrigen = ids[0];
+        Long idDestino = ids[1];
+
+        Solicitud solicitud = new Solicitud();
+        solicitud.setEstadoSolicitud(estadoSolicitudService.obtenerPorNombre(EstadoSolicitud.EnBorrador));
         solicitud.setCliente(cliente);
-        solicitud.setContenedor(contenedor);
-        solicitud.setEstadoSolicitud(estadoInicial);
+        solicitud.setUbicacionOrigenId(idOrigen);
+        solicitud.setUbicacionDestinoId(idDestino);
         solicitud.setFechaCreacion(LocalDateTime.now());
 
-        return solicitudRepository.save(solicitud);
+        // Persistir cliente si no existía
+        clienteService.obtenerOCrear(solicitud.getCliente());
+        // Persistir contenedor (nunca existe previamente)
+        contenedorService.obtenerOCrear(solicitud.getContenedor());
+
+        Solicitud nuevaSolicitud = solicitudRepository.save(solicitud);
+        return convertirSolicitudEnSolicitudDTO(nuevaSolicitud);
     }
 
     /**
@@ -55,14 +84,22 @@ public class SolicitudService {
      * Listar solicitudes, con filtros opcionales por cliente o estado.
      */
     @Transactional(readOnly = true)
-    public List<Solicitud> listarSolicitudes(Optional<Integer> clienteId, Optional<String> estadoNombre) {
+    public List<SolicitudDTO> listarSolicitudes(Optional<Long> clienteId, Optional<String> estadoNombre) {
+        List<Solicitud> solicitudes = new ArrayList<>();
         if (clienteId.isPresent()) {
-            return solicitudRepository.findByCliente_Id(clienteId.get());
+            solicitudes = solicitudRepository.findByCliente_Id(clienteId.get());
+        } else if (estadoNombre.isPresent()) {
+            solicitudes = solicitudRepository.findByEstadoSolicitud_Nombre(estadoNombre.get());
+        } else {
+            solicitudes = solicitudRepository.findAll();
         }
-        if (estadoNombre.isPresent()) {
-            return solicitudRepository.findByEstadoSolicitud_Nombre(estadoNombre.get());
+        List<SolicitudDTO> dtos = new ArrayList<>();
+
+        for (Solicitud solicitud : solicitudes) {
+            dtos.add(convertirSolicitudEnSolicitudDTO(solicitud));
         }
-        return solicitudRepository.findAll();
+
+        return dtos;
     }
 
     @Transactional(readOnly = true)
@@ -76,5 +113,25 @@ public class SolicitudService {
             throw new EntityNotFoundException("Solicitud no encontrada");
         }
         solicitudRepository.deleteById(id);
+    }
+
+    public SolicitudDTO obtenerSolicitudDetallada(Long id) {
+        Solicitud solicitud = solicitudRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Solicitud no encontrada"));
+
+        return convertirSolicitudEnSolicitudDTO(solicitud);
+    }
+
+    private SolicitudDTO convertirSolicitudEnSolicitudDTO(Solicitud solicitud) {
+        Contenedor contenedor = solicitud.getContenedor();
+
+        ContenedorDetalleDTO contenedorDTO = contenedorService.obtenerContenedorConHistorial(contenedor.getContenedorId());
+
+        SolicitudDTO solicitudDto = new SolicitudDTO();
+        solicitudDto.setSolicitudId(solicitud.getSolicitudId());
+        solicitudDto.setEstadoSolicitud(solicitud.getEstadoSolicitud().getNombre());
+        solicitudDto.setContenedor(contenedorDTO);
+
+        return solicitudDto;
     }
 }

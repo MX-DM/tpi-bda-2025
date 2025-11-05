@@ -3,12 +3,18 @@ package com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.model;
 import jakarta.persistence.*;
 import lombok.*;
 
+
 @Entity
 @Table(name = "estado_contenedor")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class EstadoContenedor {
+    public static String EnEspera = "EnEspera";
+    public static String EnTransito = "EnTransito";
+    public static String EnDeposito = "EnDeposito";
+    public static String Entregado = "Entregado";
+    public static String Extraviado = "Extraviado";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

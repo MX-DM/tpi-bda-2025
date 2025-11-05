@@ -24,18 +24,18 @@ public class Solicitud {
     @JoinColumn(name = "estado_solicitud_id", nullable = false)
     private EstadoSolicitud estadoSolicitud;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "contenedor_id", nullable = false)
     private Contenedor contenedor;
 
     @Column(name = "ubicacion_origen_id", nullable = false)
-    private Integer ubicacionOrigenId;
+    private Long ubicacionOrigenId;
 
     @Column(name = "ubicacion_destino_id", nullable = false)
-    private Integer ubicacionDestinoId;
+    private Long ubicacionDestinoId;
 
     @Column(name = "ruta_id", nullable = false)
-    private Integer rutaId;
+    private Long rutaId;
 
     private Double costoReal;
     private Double costoEstimado;
