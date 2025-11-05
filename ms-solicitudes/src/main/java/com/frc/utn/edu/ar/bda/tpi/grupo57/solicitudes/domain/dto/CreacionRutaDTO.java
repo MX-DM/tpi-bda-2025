@@ -8,6 +8,6 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class CreacionRutaDTO {
     private RutaDTO rutaDTO;
-    private int tiempoEstimado;
+    private Integer tiempoEstimado;
     private Double costoEstimado;
 }
