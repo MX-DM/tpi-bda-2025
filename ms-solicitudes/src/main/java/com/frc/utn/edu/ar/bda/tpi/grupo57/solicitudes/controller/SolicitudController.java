@@ -1,10 +1,9 @@
 package com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.controller;
 
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.dto.SolicitudCreacionDTO;
-import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.dto.SolicitudDTO;
-import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.model.Solicitud;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.dto.SolicitudCreadaDTO;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.dto.SolicitudProgramadaDTO;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.services.SolicitudService;
-import jakarta.persistence.EntityNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -23,15 +22,27 @@ public class SolicitudController {
     }
 
     @GetMapping("/cliente/{id}")
-    public ResponseEntity<List<SolicitudDTO>> getSolicitudesDeCliente(@PathVariable Long id) {
-        List<SolicitudDTO> solicitudes = solicitudService.listarSolicitudes(Optional.of(id), Optional.empty());
+    public ResponseEntity<List<SolicitudCreadaDTO>> getSolicitudesDeCliente(@PathVariable Long id) {
+        List<SolicitudCreadaDTO> solicitudes = solicitudService.listarSolicitudes(Optional.of(id), Optional.empty());
         return ResponseEntity.ok(solicitudes);
     }
 
+    @PatchMapping("/{id}")
+    public ResponseEntity<SolicitudCreadaDTO> modificarSolicitudEnBorrador(@RequestBody SolicitudCreacionDTO solicitud, @PathVariable Long idSolicitud) {
+        SolicitudCreadaDTO dto = solicitudService.modificarSolicitudEnBorrador(solicitud, idSolicitud);
+        return ResponseEntity.ok(dto);
+    }
+
     @PostMapping
-    public ResponseEntity<SolicitudDTO> crearSolicitud(@RequestBody SolicitudCreacionDTO solicitud) {
-        SolicitudDTO dto = solicitudService.crearSolicitud(solicitud);
+    public ResponseEntity<SolicitudCreadaDTO> crearSolicitud(@RequestBody SolicitudCreacionDTO solicitud) {
+        SolicitudCreadaDTO dto = solicitudService.crearSolicitud(solicitud);
         return ResponseEntity.status(HttpStatus.CREATED).body(dto);
+    }
+
+    @PostMapping("/{id}")
+    public ResponseEntity<SolicitudProgramadaDTO> programarSolicitud(@PathVariable Long id) {
+        SolicitudProgramadaDTO dto = solicitudService.programarSolicitud(id);
+        return ResponseEntity.status(HttpStatus.OK).body(dto);
     }
 
     @GetMapping("/{id}")

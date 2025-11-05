@@ -1,14 +1,11 @@
 package com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.services;
 
-import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.dto.ContenedorDetalleDTO;
-import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.dto.HistorialEstadoDTO;
-import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.dto.SolicitudCreacionDTO;
-import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.dto.SolicitudDTO;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.dto.*;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.model.*;
-import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.exception.SolicitudInvalidaException;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.repository.*;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,7 +28,7 @@ public class SolicitudService {
     /**
      * Crea una nueva solicitud con estado inicial "Pendiente".
      */
-    public SolicitudDTO crearSolicitud(SolicitudCreacionDTO solicitudCreacion) {
+    public SolicitudCreadaDTO crearSolicitud(SolicitudCreacionDTO solicitudCreacion) {
 
         Cliente cliente = new Cliente();
         cliente.setApellido(solicitudCreacion.getCliente().getApellido());
@@ -84,7 +81,7 @@ public class SolicitudService {
      * Listar solicitudes, con filtros opcionales por cliente o estado.
      */
     @Transactional(readOnly = true)
-    public List<SolicitudDTO> listarSolicitudes(Optional<Long> clienteId, Optional<String> estadoNombre) {
+    public List<SolicitudCreadaDTO> listarSolicitudes(Optional<Long> clienteId, Optional<String> estadoNombre) {
         List<Solicitud> solicitudes = new ArrayList<>();
         if (clienteId.isPresent()) {
             solicitudes = solicitudRepository.findByCliente_Id(clienteId.get());
@@ -93,7 +90,7 @@ public class SolicitudService {
         } else {
             solicitudes = solicitudRepository.findAll();
         }
-        List<SolicitudDTO> dtos = new ArrayList<>();
+        List<SolicitudCreadaDTO> dtos = new ArrayList<>();
 
         for (Solicitud solicitud : solicitudes) {
             dtos.add(convertirSolicitudEnSolicitudDTO(solicitud));
@@ -108,29 +105,95 @@ public class SolicitudService {
                 .orElseThrow(() -> new EntityNotFoundException("Solicitud no encontrada"));
     }
 
+    @Transactional
     public void eliminar(Long id) {
         if (!solicitudRepository.existsById(id)) {
             throw new EntityNotFoundException("Solicitud no encontrada");
         }
         solicitudRepository.deleteById(id);
     }
-
-    public SolicitudDTO obtenerSolicitudDetallada(Long id) {
+    public SolicitudCreadaDTO obtenerSolicitudDetallada(Long id) {
         Solicitud solicitud = solicitudRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Solicitud no encontrada"));
 
         return convertirSolicitudEnSolicitudDTO(solicitud);
     }
 
-    private SolicitudDTO convertirSolicitudEnSolicitudDTO(Solicitud solicitud) {
+    private SolicitudCreadaDTO convertirSolicitudEnSolicitudDTO(Solicitud solicitud) {
         Contenedor contenedor = solicitud.getContenedor();
 
         ContenedorDetalleDTO contenedorDTO = contenedorService.obtenerContenedorConHistorial(contenedor.getContenedorId());
-
-        SolicitudDTO solicitudDto = new SolicitudDTO();
+        ClienteDTO clienteDTO = clienteService.convertirEnClienteDTO(solicitud.getCliente());
+        SolicitudCreadaDTO solicitudDto = new SolicitudCreadaDTO();
+        solicitudDto.setCliente(clienteDTO);
         solicitudDto.setSolicitudId(solicitud.getSolicitudId());
         solicitudDto.setEstadoSolicitud(solicitud.getEstadoSolicitud().getNombre());
         solicitudDto.setContenedor(contenedorDTO);
+
+        return solicitudDto;
+    }
+
+    @Transactional
+    public SolicitudCreadaDTO modificarSolicitudEnBorrador(SolicitudCreacionDTO dto, Long idSolicitud) {
+        Solicitud solicitud = solicitudRepository.findById(idSolicitud)
+                .orElseThrow(() -> new EntityNotFoundException("Solicitud no encontrada"));
+
+        if (!solicitud.getEstadoSolicitud().getNombre().equalsIgnoreCase(EstadoSolicitud.EnBorrador)) {
+            throw new IllegalStateException("Solo se pueden modificar solicitudes en estado EnBorrador");
+        }
+
+        if(dto.getNotas() != null) solicitud.setNotas(dto.getNotas());
+
+        if (dto.getDestino() != null) {
+            // LogisticaClient.modificarUbicacion(idDestino, nuevaDireccion, nuevaLatitud, nuevaLongitud);
+        }
+        if (dto.getOrigen() != null) {
+            // LogisticaClient.modificarUbicacion(idDestino, nuevaDireccion, nuevaLatitud, nuevaLongitud);
+        }
+
+        if (dto.getContenedor() != null) {
+            // No sé si permitir cambiar datos del contenedor como peso y volumen...
+        }
+
+        solicitudRepository.save(solicitud);
+
+        return convertirSolicitudEnSolicitudDTO(solicitud);
+    }
+
+    @Transactional
+    public SolicitudProgramadaDTO programarSolicitud(Long idSolicitud) {
+        Solicitud solicitud = solicitudRepository.findById(idSolicitud)
+                .orElseThrow(() -> new EntityNotFoundException("Solicitud no encontrada"));
+
+        if (!solicitud.getEstadoSolicitud().getNombre().equalsIgnoreCase(EstadoSolicitud.EnBorrador)) {
+            throw new IllegalStateException("Solo se pueden programar solicitudes en estado EnBorrador");
+        }
+
+        // Acá mando a creación de la ruta y recibo el ID
+        RutaDTO ruta = new RutaDTO();
+
+        solicitud.setRutaId(ruta.getRutaId());
+
+        solicitudRepository.save(solicitud);
+
+        return convertirSolicitudEnSolicitudProgramadaDTO(solicitud, ruta);
+    }
+
+    private SolicitudProgramadaDTO convertirSolicitudEnSolicitudProgramadaDTO(Solicitud solicitud, RutaDTO ruta) {
+        Contenedor contenedor = solicitud.getContenedor();
+
+        ContenedorDetalleDTO contenedorDTO = contenedorService.obtenerContenedorConHistorial(contenedor.getContenedorId());
+        List<UbicacionDTO> ubicaciones = new ArrayList<UbicacionDTO>(); // Acá hago la consulta GET a logistica
+        ClienteDTO clienteDTO = clienteService.convertirEnClienteDTO(solicitud.getCliente());
+
+        SolicitudProgramadaDTO solicitudDto = new SolicitudProgramadaDTO();
+        solicitudDto.setCliente(clienteDTO);
+        solicitudDto.setSolicitudId(solicitud.getSolicitudId());
+        solicitudDto.setRutaDTO(ruta);
+        solicitudDto.setContenedor(contenedorDTO);
+        solicitudDto.setOrigenDTO(ubicaciones.getFirst());
+        solicitudDto.setDestinoDTO(ubicaciones.getLast());
+        solicitudDto.setEstado(solicitud.getEstadoSolicitud().getNombre());
 
         return solicitudDto;
     }

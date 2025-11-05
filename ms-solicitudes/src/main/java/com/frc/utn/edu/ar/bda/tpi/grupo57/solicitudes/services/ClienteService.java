@@ -1,5 +1,6 @@
 package com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.services;
 
+import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.dto.ClienteDTO;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.model.Cliente;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.repository.ClienteRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -7,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -16,29 +18,46 @@ public class ClienteService {
 
     private final ClienteRepository clienteRepository;
 
-    public Cliente obtenerOCrear(Cliente cliente) {
-        return clienteRepository.findById(cliente.getClienteId())
-                .orElseGet(() -> clienteRepository.save(cliente));
+    public ClienteDTO obtenerOCrear(Cliente cliente) {
+        return convertirEnClienteDTO(clienteRepository.findById(cliente.getClienteId())
+                .orElseGet(() -> clienteRepository.save(cliente)));
     }
 
     @Transactional(readOnly = true)
-    public Cliente obtenerPorId(Long id) {
-        return clienteRepository.findById(id)
+    public ClienteDTO obtenerPorId(Long id) {
+        Cliente cliente = clienteRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Cliente no encontrado"));
+        return convertirEnClienteDTO(cliente);
     }
 
     public void eliminar(Long id) {
         clienteRepository.deleteById(id);
     }
 
-    public List<Cliente> obtenerTodos() {
-        return clienteRepository.findAll();
+    public List<ClienteDTO> obtenerTodos() {
+        List<Cliente> clientes = clienteRepository.findAll();
+        List<ClienteDTO> clienteDTOS = new ArrayList<>();
+
+        for (Cliente cliente : clientes) {
+            clienteDTOS.add(convertirEnClienteDTO(cliente));
+        }
+        return clienteDTOS;
     }
 
-    public Cliente modificarCliente(Cliente clienteActualizado) {
+    @Transactional
+    public ClienteDTO modificarCliente(Cliente clienteActualizado) {
         clienteRepository.findById(clienteActualizado.getClienteId())
                 .orElseThrow(() -> new EntityNotFoundException("Cliente no encontrado"));
 
-        return clienteRepository.save(clienteActualizado);
+        return convertirEnClienteDTO(clienteRepository.save(clienteActualizado));
+    }
+
+    public ClienteDTO convertirEnClienteDTO(Cliente cliente){
+        ClienteDTO clienteDTO = new ClienteDTO();
+        clienteDTO.setClienteId(cliente.getClienteId());
+        clienteDTO.setNombre(cliente.getNombre());
+        clienteDTO.setApellido(cliente.getApellido());
+        clienteDTO.setTelefono(cliente.getTelefono());
+        return clienteDTO;
     }
 }

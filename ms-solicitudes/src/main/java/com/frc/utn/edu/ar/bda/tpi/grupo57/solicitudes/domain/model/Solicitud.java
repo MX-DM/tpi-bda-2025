@@ -34,27 +34,27 @@ public class Solicitud {
     @Column(name = "ubicacion_destino_id", nullable = false)
     private Long ubicacionDestinoId;
 
-    @Column(name = "ruta_id", nullable = false)
+    @Column(name = "ruta_id", nullable = true)
     private Long rutaId;
 
+    @Column(name = "costo_real", nullable = true)
     private Double costoReal;
+
+    @Column(name = "costo_estimado", nullable = true)
     private Double costoEstimado;
 
+    @Column(name = "fecha_creacion", nullable = false)
     private LocalDateTime fechaCreacion;
 
+    @Column(name = "fecha_inicio")
     private LocalDateTime fechaHoraInicio;
+
+    @Column(name = "fecha_fin_estimada")
     private LocalDateTime fechaHoraFinEstimada;
+
+    @Column(name = "fecha_fin_real")
     private LocalDateTime fechaHoraFin;
 
     @Column(length = 100)
     private String notas;
-
-    public boolean puedeAvanzarA(String nuevoEstado) {
-        String actual = estadoSolicitud.getNombre();
-        return switch (actual) {
-            case "Pendiente" -> List.of("En proceso", "Cancelada").contains(nuevoEstado);
-            case "En proceso" -> List.of("Finalizada", "Cancelada").contains(nuevoEstado);
-            default -> false;
-        };
-    }
 }

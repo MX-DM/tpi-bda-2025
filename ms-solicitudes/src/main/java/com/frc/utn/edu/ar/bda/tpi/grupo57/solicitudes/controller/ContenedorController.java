@@ -31,11 +31,13 @@ public class ContenedorController {
     // Si yo a sus datos iniciales los uso para hacer cálculos de costos estimados,
     // y además los uso para la lógica de negocio (buscaren origen y llevar a destino)
     // no debería poder cambiar estos datos. Al menos no cuando el contenedor está en un estado que no lo permita.
+    /*
     @PutMapping
     public Contenedor modificarContenedor(@RequestBody Contenedor contenedor){
         // Agregar restricciones por estado, si se desea agregar esa funcionalidad:
         // modificar datos hasta que se confirme.
         return contenedorService.modificarContenedor(contenedor);
     }
+    */
 
 }
