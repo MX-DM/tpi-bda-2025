@@ -169,7 +169,11 @@ public class SolicitudService {
             throw new IllegalStateException("Solo se pueden programar solicitudes en estado EnBorrador");
         }
 
-        // Acá mando a creación de la ruta y recibo el ID
+        /*
+            Acá mando a creación de la ruta y recibo el ID.
+            Falta agregar que la ruta devuelva costos y tiempos estimados
+            por lo que debo mandar también datos del contenedor.
+        */
         RutaDTO ruta = new RutaDTO();
 
         solicitud.setRutaId(ruta.getRutaId());
