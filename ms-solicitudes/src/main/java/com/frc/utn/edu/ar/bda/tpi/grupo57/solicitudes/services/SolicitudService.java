@@ -1,5 +1,6 @@
 package com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.services;
 
+import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.client.LogisticaApiClient;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.dto.*;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.model.*;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.repository.*;
@@ -24,6 +25,7 @@ public class SolicitudService {
     private final ContenedorService contenedorService;
     private final EstadoSolicitudService estadoSolicitudService;
     private final EstadoContenedorService estadoContenedorService;
+    private final LogisticaApiClient logisticaApiClient;
 
     /**
      * Crea una nueva solicitud con estado inicial "Pendiente".
@@ -145,14 +147,15 @@ public class SolicitudService {
         if(dto.getNotas() != null) solicitud.setNotas(dto.getNotas());
 
         if (dto.getDestino() != null) {
-            // LogisticaClient.modificarUbicacion(idDestino, nuevaDireccion, nuevaLatitud, nuevaLongitud);
+            logisticaApiClient.modificarUbicacion(solicitud.getUbicacionDestinoId(), dto.getDestino());
         }
         if (dto.getOrigen() != null) {
-            // LogisticaClient.modificarUbicacion(idDestino, nuevaDireccion, nuevaLatitud, nuevaLongitud);
+            logisticaApiClient.modificarUbicacion(solicitud.getUbicacionOrigenId(), dto.getOrigen());
         }
 
         if (dto.getContenedor() != null) {
-            // No sé si permitir cambiar datos del contenedor como peso y volumen...
+            solicitud.getContenedor().setVolumenM3(dto.getContenedor().getVolumenM3());
+            solicitud.getContenedor().setPesoKg(dto.getContenedor().getPesoKg());
         }
 
         solicitudRepository.save(solicitud);
@@ -174,9 +177,14 @@ public class SolicitudService {
             Falta agregar que la ruta devuelva costos y tiempos estimados
             por lo que debo mandar también datos del contenedor.
         */
-        RutaDTO ruta = new RutaDTO();
+        CreacionRutaDTO creacionRutaDTO = logisticaApiClient.crearRuta(solicitud.getUbicacionOrigenId(), solicitud.getUbicacionDestinoId(), solicitud.getContenedor().getPesoKg(), solicitud.getContenedor().getVolumenM3());
 
+        RutaDTO ruta = creacionRutaDTO.getRutaDTO();
         solicitud.setRutaId(ruta.getRutaId());
+
+        solicitud.setCostoEstimado(creacionRutaDTO.getCostoEstimado());
+        solicitud.setFechaHoraInicio(LocalDateTime.now());
+        solicitud.setFechaHoraFinEstimada(tiempoEstimadoAFechaHoraEstimada(creacionRutaDTO.getTiempoEstimado()));
 
         solicitudRepository.save(solicitud);
 
@@ -187,7 +195,9 @@ public class SolicitudService {
         Contenedor contenedor = solicitud.getContenedor();
 
         ContenedorDetalleDTO contenedorDTO = contenedorService.obtenerContenedorConHistorial(contenedor.getContenedorId());
-        List<UbicacionDTO> ubicaciones = new ArrayList<UbicacionDTO>(); // Acá hago la consulta GET a logistica
+
+        List<UbicacionDTO> ubicaciones = logisticaApiClient.getUbicaciones(solicitud.getUbicacionOrigenId(), solicitud.getUbicacionDestinoId());
+
         ClienteDTO clienteDTO = clienteService.convertirEnClienteDTO(solicitud.getCliente());
 
         SolicitudProgramadaDTO solicitudDto = new SolicitudProgramadaDTO();
@@ -200,5 +210,9 @@ public class SolicitudService {
         solicitudDto.setEstado(solicitud.getEstadoSolicitud().getNombre());
 
         return solicitudDto;
+    }
+
+    private LocalDateTime tiempoEstimadoAFechaHoraEstimada(Integer tiempoEstimado) {
+        return LocalDateTime.now().plusSeconds(tiempoEstimado);
     }
 }
