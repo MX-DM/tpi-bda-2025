@@ -84,7 +84,7 @@ public class SolicitudService {
     public List<SolicitudCreadaDTO> listarSolicitudes(Optional<Long> clienteId, Optional<String> estadoNombre) {
         List<Solicitud> solicitudes = new ArrayList<>();
         if (clienteId.isPresent()) {
-            solicitudes = solicitudRepository.findByCliente_Id(clienteId.get());
+            solicitudes = solicitudRepository.findByClienteClienteId(clienteId.get());
         } else if (estadoNombre.isPresent()) {
             solicitudes = solicitudRepository.findByEstadoSolicitud_Nombre(estadoNombre.get());
         } else {

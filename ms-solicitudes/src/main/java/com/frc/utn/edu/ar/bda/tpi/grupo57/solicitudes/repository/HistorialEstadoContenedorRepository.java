@@ -6,5 +6,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 
 public interface HistorialEstadoContenedorRepository extends JpaRepository<HistorialEstadoContenedor, Long> {
-    List<HistorialEstadoContenedor> findByContenedorIdOrderByFechaInicioAsc(Long contenedorId);
+    List<HistorialEstadoContenedor> findByContenedorContenedorIdOrderByFechaInicioAsc(Long contenedorId);
 }

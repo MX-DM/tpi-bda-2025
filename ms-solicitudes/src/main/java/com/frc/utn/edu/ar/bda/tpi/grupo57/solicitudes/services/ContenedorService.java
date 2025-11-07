@@ -62,7 +62,7 @@ public class ContenedorService {
                 .orElseThrow(() -> new EntityNotFoundException("Contenedor no encontrado"));
 
         List<HistorialEstadoContenedor> historiales = historialRepository
-                .findByContenedorIdOrderByFechaInicioAsc(id);
+                .findByContenedorContenedorIdOrderByFechaInicioAsc(id);
 
         ContenedorDetalleDTO dto = new ContenedorDetalleDTO();
         dto.setId(contenedor.getContenedorId());

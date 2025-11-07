@@ -11,9 +11,9 @@ import java.util.List;
 @RequestMapping("/contenedor")
 public class ContenedorController {
 
-    ContenedorService contenedorService;
+    private final ContenedorService contenedorService;
 
-    public  ContenedorController(ContenedorService contenedorService) {
+    public ContenedorController(ContenedorService contenedorService) {
         this.contenedorService = contenedorService;
     }
 

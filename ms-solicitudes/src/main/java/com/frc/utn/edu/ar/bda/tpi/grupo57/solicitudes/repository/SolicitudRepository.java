@@ -9,5 +9,6 @@ public interface SolicitudRepository extends JpaRepository<Solicitud, Long> {
 
     List<Solicitud> findByEstadoSolicitud_Nombre(String s);
 
-    List<Solicitud> findByCliente_Id(Long id);
+    List<Solicitud> findByClienteClienteId(Long clienteId);
+
 }
