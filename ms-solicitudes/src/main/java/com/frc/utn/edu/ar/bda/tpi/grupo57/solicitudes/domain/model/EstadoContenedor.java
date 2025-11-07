@@ -25,4 +25,9 @@ public class EstadoContenedor {
 
     @Column(length = 150)
     private String descripcion;
+
+    public EstadoContenedor(String nombre, String descripcion) {
+        this.nombre = nombre;
+        this.descripcion = descripcion;
+    }
 }

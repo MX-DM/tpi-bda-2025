@@ -19,8 +19,12 @@ public class ClienteService {
     private final ClienteRepository clienteRepository;
 
     public ClienteDTO obtenerOCrear(Cliente cliente) {
-        return convertirEnClienteDTO(clienteRepository.findById(cliente.getClienteId())
-                .orElseGet(() -> clienteRepository.save(cliente)));
+        if(cliente.getClienteId() != null) {
+            return convertirEnClienteDTO(clienteRepository.findById(cliente.getClienteId())
+                    .orElseGet(() -> clienteRepository.save(cliente)));
+        } else {
+            return convertirEnClienteDTO(clienteRepository.save(cliente));
+        }
     }
 
     @Transactional(readOnly = true)
