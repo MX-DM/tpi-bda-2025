@@ -3,6 +3,7 @@ package com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.services;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.client.LogisticaApiClient;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.dto.*;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.model.*;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.exception.CambioDeEstadoInvalido;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.repository.*;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -165,7 +166,7 @@ public class SolicitudService {
     }
 
     @Transactional
-    public SolicitudProgramadaDTO programarSolicitud(Long idSolicitud) {
+    public SolicitudDetalladaDTO programarSolicitud(Long idSolicitud) {
         Solicitud solicitud = solicitudRepository.findById(idSolicitud)
                 .orElseThrow(() -> new EntityNotFoundException("Solicitud no encontrada"));
 
@@ -189,10 +190,10 @@ public class SolicitudService {
 
         solicitudRepository.save(solicitud);
 
-        return convertirSolicitudEnSolicitudProgramadaDTO(solicitud, ruta);
+        return convertirSolicitudEnSolicitudDetalladaDTO(solicitud, ruta);
     }
 
-    private SolicitudProgramadaDTO convertirSolicitudEnSolicitudProgramadaDTO(Solicitud solicitud, RutaDTO ruta) {
+    private SolicitudDetalladaDTO convertirSolicitudEnSolicitudDetalladaDTO(Solicitud solicitud, RutaDTO ruta) {
         Contenedor contenedor = solicitud.getContenedor();
 
         ContenedorDetalleDTO contenedorDTO = contenedorService.obtenerContenedorConHistorial(contenedor.getContenedorId());
@@ -201,7 +202,7 @@ public class SolicitudService {
 
         ClienteDTO clienteDTO = clienteService.convertirEnClienteDTO(solicitud.getCliente());
 
-        SolicitudProgramadaDTO solicitudDto = new SolicitudProgramadaDTO();
+        SolicitudDetalladaDTO solicitudDto = new SolicitudDetalladaDTO();
         solicitudDto.setCliente(clienteDTO);
         solicitudDto.setSolicitudId(solicitud.getSolicitudId());
         solicitudDto.setRutaDTO(ruta);
@@ -215,5 +216,74 @@ public class SolicitudService {
 
     private LocalDateTime tiempoEstimadoAFechaHoraEstimada(Integer tiempoEstimado) {
         return LocalDateTime.now().plusSeconds(tiempoEstimado);
+    }
+
+    private Solicitud obtenerSolicitudPorRutaId(Long rutaId) {
+        Solicitud solicitud = solicitudRepository.findByRutaId(rutaId);
+        if (solicitud == null) {
+            throw new EntityNotFoundException("No existe tal 0RUTA asociada a una SOLICITUD");
+        }
+        return solicitud;
+    }
+
+    @Transactional
+    public void enTransitoSolicitud(Long rutaId) {
+        EstadoSolicitud estadoSolicitud = estadoSolicitudService.obtenerPorNombre(EstadoSolicitud.EnTransito);
+        EstadoContenedor estadoContenedor = estadoContenedorService.obtenerPorNombre(EstadoContenedor.EnTransito);
+
+        actualizarEstadoSolicitud(rutaId, estadoSolicitud, estadoContenedor);
+    }
+
+    private Solicitud actualizarEstadoSolicitud(Long rutaId, EstadoSolicitud estadoSolicitud, EstadoContenedor estadoContenedor) {
+        Solicitud solicitud = obtenerSolicitudPorRutaId(rutaId);
+
+        if(!solicitud.getEstadoSolicitud().puedeAvanzarA(estadoSolicitud)) {
+            // checkear si el cambio de estado es válido
+            throw new CambioDeEstadoInvalido("El cambio de estado de la solicitud de '"+ solicitud.getEstadoSolicitud().getNombre() + "' a '" + estadoSolicitud.getNombre() + "' es inválido.");
+        };
+        solicitud.setEstadoSolicitud(estadoSolicitud);
+
+        solicitud.getContenedor().setEstadoContenedor(estadoContenedor);
+        // CONTROLAR
+        contenedorService.agregarHistorialAContenedor(solicitud.getContenedor(), estadoContenedor);
+
+        return solicitudRepository.save(solicitud);
+    }
+
+    @Transactional
+    public void contenedorDeSolicitudEnDeposito(Long rutaId) {
+        EstadoContenedor estadoContenedor = estadoContenedorService.obtenerPorNombre(EstadoContenedor.EnDeposito);
+        actualizarEstadoContenedor(rutaId, estadoContenedor);
+    }
+
+    @Transactional
+    public void entregarSolicitud(Long rutaId) {
+        EstadoSolicitud estadoSolicitud = estadoSolicitudService.obtenerPorNombre(EstadoSolicitud.Entregada);
+        EstadoContenedor estadoContenedor = estadoContenedorService.obtenerPorNombre(EstadoContenedor.Entregado);
+
+        actualizarEstadoSolicitud(rutaId, estadoSolicitud, estadoContenedor);
+    }
+
+    private Solicitud actualizarEstadoContenedor(Long rutaId, EstadoContenedor estadoContenedor) {
+        Solicitud solicitud = obtenerSolicitudPorRutaId(rutaId);
+
+        solicitud.getContenedor().setEstadoContenedor(estadoContenedor);
+        contenedorService.agregarHistorialAContenedor(solicitud.getContenedor(), estadoContenedor);
+
+        return solicitudRepository.save(solicitud);
+    }
+
+    @Transactional
+    public void contenedorDeSolicitudEnTransito(Long rutaId) {
+        EstadoContenedor estadoContenedor = estadoContenedorService.obtenerPorNombre(EstadoContenedor.EnTransito);
+        actualizarEstadoContenedor(rutaId, estadoContenedor);
+    }
+
+    @Transactional
+    public void cancelarSolicitud(Long rutaId) {
+        EstadoSolicitud estadoSolicitud = estadoSolicitudService.obtenerPorNombre(EstadoSolicitud.Cancelada);
+        EstadoContenedor estadoContenedor = estadoContenedorService.obtenerPorNombre(EstadoContenedor.Cancelado);
+
+        actualizarEstadoSolicitud(rutaId, estadoSolicitud, estadoContenedor);
     }
 }

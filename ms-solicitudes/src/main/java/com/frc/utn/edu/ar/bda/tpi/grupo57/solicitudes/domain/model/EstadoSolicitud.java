@@ -30,4 +30,21 @@ public class EstadoSolicitud {
         this.nombre = nombre;
         this.descripcion = descripcion;
     }
+
+    public boolean puedeAvanzarA(EstadoSolicitud estadoSolicitud) {
+        if(getNombre().equals(EnBorrador)){
+            return estadoSolicitud.getNombre().equals(Programada) ||  estadoSolicitud.getNombre().equals(Cancelada);
+        }
+
+        if(getNombre().equals(Programada)){
+            return estadoSolicitud.getNombre().equals(EnTransito) ||  estadoSolicitud.getNombre().equals(Cancelada);
+        }
+
+        if(getNombre().equals(EnTransito)){
+            return estadoSolicitud.getNombre().equals(Entregada) || estadoSolicitud.getNombre().equals(Cancelada);
+        }
+
+        // Cancelada y Entregada son estados finales!!
+        return false;
+    }
 }

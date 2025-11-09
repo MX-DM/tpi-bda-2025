@@ -25,6 +25,18 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
     }
 
+    @ExceptionHandler(CambioDeEstadoInvalido.class)
+    public ResponseEntity<ErrorResponseDTO> handleSolicitudInvalida(CambioDeEstadoInvalido ex, WebRequest request) {
+        ErrorResponseDTO error = new ErrorResponseDTO(
+                LocalDateTime.now(),
+                HttpStatus.BAD_REQUEST.value(),
+                "Cambio de Estado Invalido",
+                ex.getMessage(),
+                request.getDescription(false)
+        );
+        return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
+    }
+
     @ExceptionHandler(SolicitudInvalidaException.class)
     public ResponseEntity<ErrorResponseDTO> handleSolicitudInvalida(SolicitudInvalidaException ex, WebRequest request) {
         ErrorResponseDTO error = new ErrorResponseDTO(

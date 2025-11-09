@@ -7,7 +7,7 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class SolicitudProgramadaDTO {
+public class SolicitudDetalladaDTO {
     private Long solicitudId;
     private String estado;
     private RutaDTO rutaDTO;

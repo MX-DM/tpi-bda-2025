@@ -14,7 +14,7 @@ public class EstadoContenedor {
     public static String EnTransito = "EnTransito";
     public static String EnDeposito = "EnDeposito";
     public static String Entregado = "Entregado";
-    public static String Extraviado = "Extraviado";
+    public static String Cancelado = "Cancelado";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -29,5 +29,23 @@ public class EstadoContenedor {
     public EstadoContenedor(String nombre, String descripcion) {
         this.nombre = nombre;
         this.descripcion = descripcion;
+    }
+
+    public boolean puedeAvanzarA(EstadoContenedor estadoContenedor) {
+        if(getNombre().equals(EnEspera)){
+            return estadoContenedor.getNombre().equals(EnTransito) ||  estadoContenedor.getNombre().equals(Cancelado);
+        }
+
+        if(getNombre().equals(EnTransito)){
+            return estadoContenedor.getNombre().equals(EnDeposito) ||  estadoContenedor.getNombre().equals(Cancelado) || estadoContenedor.getNombre().equals(Entregado);
+        }
+
+        if(getNombre().equals(EnDeposito)){
+            return estadoContenedor.getNombre().equals(EnTransito) || estadoContenedor.getNombre().equals(Cancelado);
+        }
+
+        // Cancelado y Entregado son estados finales
+
+        return false;
     }
 }

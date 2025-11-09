@@ -6,6 +6,7 @@ import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.dto.HistorialEstado
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.model.Contenedor;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.model.EstadoContenedor;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.model.HistorialEstadoContenedor;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.exception.CambioDeEstadoInvalido;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.repository.ContenedorRepository;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.repository.HistorialEstadoContenedorRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -102,6 +103,37 @@ public class ContenedorService {
 
     public boolean existsById(Long id) {
         return contenedorRepository.existsById(id);
+    }
+
+    public void agregarHistorialAContenedor(Contenedor contenedor, EstadoContenedor estadoContenedor) {
+        if(!contenedor.getEstadoContenedor().puedeAvanzarA(estadoContenedor)) {
+            throw new CambioDeEstadoInvalido("El cambio de estado del contenedor de '"+ contenedor.getEstadoContenedor().getNombre() + "' a '" + estadoContenedor.getNombre() + "' es inválido.");
+        }
+        HistorialEstadoContenedor ultimo = obtenerUltimoHistorial(contenedor);
+
+        ultimo.setFechaFin(LocalDateTime.now());
+
+        historialRepository.save(ultimo);
+
+        HistorialEstadoContenedor historial = new HistorialEstadoContenedor();
+        historial.setFechaInicio(LocalDateTime.now());
+        historial.setContenedor(contenedor);
+        historial.setEstadoContenedor(estadoContenedor);
+
+        historialRepository.save(historial);
+    }
+
+    private HistorialEstadoContenedor obtenerUltimoHistorial(Contenedor contenedor) {
+        List<HistorialEstadoContenedor> listaHistorial = historialRepository.findByContenedorContenedorIdOrderByFechaInicioAsc(contenedor.getContenedorId());
+        HistorialEstadoContenedor ultimo =  new HistorialEstadoContenedor();
+        for (HistorialEstadoContenedor historial : listaHistorial) {
+            if (historial.getFechaFin() == null){
+                ultimo = historial;
+                break;
+            }
+        }
+
+        return ultimo;
     }
 }
 

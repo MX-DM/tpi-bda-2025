@@ -80,8 +80,8 @@ public class DatabaseInitializer implements CommandLineRunner {
         );
 
         EstadoContenedor estadoContenedorExtraviado = new EstadoContenedor(
-                EstadoContenedor.Extraviado,
-                "El contenedor está EXTRAVIADO porque sufrió un robo o perdida por mala logistica."
+                EstadoContenedor.Cancelado,
+                "El contenedor está CANCELADO porque sufrió un robo o perdida por mala logistica."
         );
 
         estadoContenedorService.obtenerOCrear(estadoContenedorEnEspera);

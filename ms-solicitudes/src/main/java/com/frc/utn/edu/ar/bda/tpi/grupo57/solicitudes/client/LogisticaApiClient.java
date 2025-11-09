@@ -2,6 +2,7 @@ package com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.client;
 
 
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.dto.CreacionRutaDTO;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.dto.RutaDTO;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.dto.UbicacionDTO;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
@@ -56,5 +57,13 @@ public class LogisticaApiClient {
                 .accept(MediaType.APPLICATION_JSON)
                 .retrieve()
                 .body(CreacionRutaDTO.class);
+    }
+
+    public RutaDTO obtenerRuta(Long id) {
+        return logisticaClient.get()
+                .uri("/rutas/{id}", id)
+                .accept(MediaType.APPLICATION_JSON)
+                .retrieve()
+                .body(RutaDTO.class);
     }
 }
