@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Optional;
 
 @RestController
-@RequestMapping("/solicitudes")
+@RequestMapping("/solicitud")
 public class SolicitudController {
 
     private final SolicitudService solicitudService;
@@ -28,13 +28,14 @@ public class SolicitudController {
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<SolicitudCreadaDTO> modificarSolicitudEnBorrador(@RequestBody SolicitudCreacionDTO solicitud, @PathVariable Long idSolicitud) {
-        SolicitudCreadaDTO dto = solicitudService.modificarSolicitudEnBorrador(solicitud, idSolicitud);
+    public ResponseEntity<SolicitudCreadaDTO> modificarSolicitudEnBorrador(@RequestBody SolicitudCreacionDTO solicitud, @PathVariable Long id) {
+        SolicitudCreadaDTO dto = solicitudService.modificarSolicitudEnBorrador(solicitud, id);
         return ResponseEntity.ok(dto);
     }
 
     @PostMapping
     public ResponseEntity<SolicitudCreadaDTO> crearSolicitud(@RequestBody SolicitudCreacionDTO solicitud) {
+        System.out.println(solicitud);
         SolicitudCreadaDTO dto = solicitudService.crearSolicitud(solicitud);
         return ResponseEntity.status(HttpStatus.CREATED).body(dto);
     }

@@ -30,35 +30,37 @@ public class SolicitudService {
      * Crea una nueva solicitud con estado inicial "Pendiente".
      */
     public SolicitudCreadaDTO crearSolicitud(SolicitudCreacionDTO solicitudCreacion) {
-
         Cliente cliente = new Cliente();
         cliente.setApellido(solicitudCreacion.getCliente().getApellido());
         cliente.setNombre(solicitudCreacion.getCliente().getNombre());
         cliente.setTelefono(solicitudCreacion.getCliente().getTelefono());
-        cliente.setClienteId(solicitudCreacion.getCliente().getClienteId());
+        if (solicitudCreacion.getCliente().getClienteId() != null) cliente.setClienteId(solicitudCreacion.getCliente().getClienteId());
+        // Persistir cliente si no existía
+        cliente = clienteService.obtenerOCrear(cliente);
 
         Contenedor contenedor = new Contenedor();
         contenedor.setEstadoContenedor(estadoContenedorService.obtenerPorNombre(EstadoContenedor.EnEspera));
         contenedor.setPesoKg(solicitudCreacion.getContenedor().getPesoKg());
         contenedor.setVolumenM3(solicitudCreacion.getContenedor().getVolumenM3());
+        // Persistir contenedor (nunca existe previamente)
+        contenedor = contenedorService.obtenerOCrear(contenedor);
 
-        // Debo mandar acá un POST a ms-logistica a la ruta /api/ubicacion
-        // para crear el origen y el destino y guardar sus IDs
-        Long[] ids = new Long[2]; // acá iria la consulta
-        Long idOrigen = ids[0];
-        Long idDestino = ids[1];
+
+        // Limpio si había ID en las ubicaciones porque creo nuevas
+        solicitudCreacion.getOrigen().setUbicacionId(null);
+        solicitudCreacion.getDestino().setUbicacionId(null);
+
+        // Creo las ubicaciones y guardo sus ID posteriormente
+        UbicacionDTO origen = logisticaApiClient.crearUbicacion(solicitudCreacion.getOrigen());
+        UbicacionDTO destino = logisticaApiClient.crearUbicacion(solicitudCreacion.getDestino());
 
         Solicitud solicitud = new Solicitud();
         solicitud.setEstadoSolicitud(estadoSolicitudService.obtenerPorNombre(EstadoSolicitud.EnBorrador));
         solicitud.setCliente(cliente);
-        solicitud.setUbicacionOrigenId(idOrigen);
-        solicitud.setUbicacionDestinoId(idDestino);
+        solicitud.setUbicacionOrigenId(origen.getUbicacionId());
+        solicitud.setUbicacionDestinoId(destino.getUbicacionId());
         solicitud.setFechaCreacion(LocalDateTime.now());
-
-        // Persistir cliente si no existía
-        clienteService.obtenerOCrear(solicitud.getCliente());
-        // Persistir contenedor (nunca existe previamente)
-        contenedorService.obtenerOCrear(solicitud.getContenedor());
+        solicitud.setContenedor(contenedor);
 
         Solicitud nuevaSolicitud = solicitudRepository.save(solicitud);
         return convertirSolicitudEnSolicitudDTO(nuevaSolicitud);

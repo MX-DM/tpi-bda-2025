@@ -12,6 +12,7 @@ import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -30,11 +31,25 @@ public class ContenedorService {
     }
 
     public Contenedor obtenerOCrear(Contenedor contenedor) {
-        return contenedorRepository.findById(contenedor.getContenedorId())
-                .orElseGet(() -> {
-                    contenedor.setEstadoContenedor(estadoContenedorService.obtenerPorNombre(EstadoContenedor.EnEspera));
-                    return contenedorRepository.save(contenedor);
-                });
+        if (contenedor.getContenedorId() == null) {
+            return crearContenedor(contenedor);
+        } else {
+            return contenedorRepository.findById(contenedor.getContenedorId()).orElseGet(()->
+                crearContenedor(contenedor));
+        }
+    }
+
+    public Contenedor crearContenedor(Contenedor contenedor) {
+        contenedor.setEstadoContenedor(estadoContenedorService.obtenerPorNombre(EstadoContenedor.EnEspera));
+        Contenedor contenedorPeristido = contenedorRepository.save(contenedor);
+
+        HistorialEstadoContenedor historial = new HistorialEstadoContenedor();
+        historial.setContenedor(contenedorPeristido);
+        historial.setEstadoContenedor(contenedorPeristido.getEstadoContenedor());
+        historial.setFechaInicio(LocalDateTime.now());
+        historialRepository.save(historial);
+
+        return contenedorPeristido;
     }
 
     @Transactional(readOnly = true)

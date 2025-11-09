@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -18,13 +19,13 @@ public class ClienteService {
 
     private final ClienteRepository clienteRepository;
 
-    public ClienteDTO obtenerOCrear(Cliente cliente) {
-        if(cliente.getClienteId() != null) {
-            return convertirEnClienteDTO(clienteRepository.findById(cliente.getClienteId())
-                    .orElseGet(() -> clienteRepository.save(cliente)));
-        } else {
-            return convertirEnClienteDTO(clienteRepository.save(cliente));
+    public Cliente obtenerOCrear(Cliente cliente) {
+        if (cliente.getClienteId() == null) {
+            return clienteRepository.save(cliente);
         }
+        // si tiene ID, uso el flujo normal
+        return clienteRepository.findById(cliente.getClienteId())
+                .orElseGet(() -> clienteRepository.save(cliente));
     }
 
     @Transactional(readOnly = true)

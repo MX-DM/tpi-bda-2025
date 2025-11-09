@@ -28,7 +28,7 @@ public class ClienteController {
 
     @PostMapping
     public ClienteDTO crearCliente(@RequestBody Cliente cliente){
-        return clienteService.obtenerOCrear(cliente);
+        return clienteService.convertirEnClienteDTO(clienteService.obtenerOCrear(cliente));
     }
 
     @PutMapping

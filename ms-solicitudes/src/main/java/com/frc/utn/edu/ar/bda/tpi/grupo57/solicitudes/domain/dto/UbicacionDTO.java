@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class UbicacionDTO {
+    private Long ubicacionId;
     private String direccion;
     private String latitud;
     private String longitud;
