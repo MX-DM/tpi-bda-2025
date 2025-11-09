@@ -5,6 +5,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
+
 @Entity
 @Table(name = "ubicacion")
 @Data
@@ -19,19 +21,21 @@ public class Ubicacion {
     @Column(nullable = false)
     private String direccion;
 
-    // Relación con Ciudad (cada ubicación pertenece a una ciudad)
     @ManyToOne(optional = false)
     @JoinColumn(name = "ciudad_id", nullable = false)
     private Ciudad ciudad;
 
     private Double latitud;
     private Double longitud;
-
     private String nombre;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "tipo_ubicacion", nullable = false)
     private TipoUbicacion tipoUbicacion;
+
+    @Column(name = "costo_estadia_dia")
+    private BigDecimal costoEstadiaDia; // Solo relevante para depósitos
 }
+
 
 

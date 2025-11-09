@@ -1,0 +1,41 @@
+server:
+  port: 8082
+  servlet:
+    context-path: /ms-logistica
+
+spring:
+  application:
+    name: ms-logistica
+  datasource:
+    url: jdbc:mysql://localhost:3306/ms_logistica?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Argentina/Buenos_Aires
+    username: root
+    password: tu_contraseña_aqui
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.MySQL8Dialect
+
+# 🔑 Google Maps API key
+google:
+  maps:
+    api:
+      key: "TU_API_KEY_DE_GOOGLE_MAPS"
+
+# ⚙️ Parámetros del servicio de logística
+logistica:
+  maxDistanciaSinParadaKm: 800
+  busquedaDepositoRadioKm: 150
+  maxDepositosConsiderados: 5
+  tiempoEstadiaPorDepositoHoras: 12
+
+# 💾 Nivel de logs
+logging:
+  level:
+    root: INFO
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE

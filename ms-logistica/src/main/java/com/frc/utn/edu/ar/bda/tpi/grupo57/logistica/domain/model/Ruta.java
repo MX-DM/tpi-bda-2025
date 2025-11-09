@@ -1,11 +1,16 @@
 package com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.model;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
 @Entity
+@Getter
+@Setter
 @Table(name = "ruta")
 public class Ruta {
 
@@ -21,5 +26,17 @@ public class Ruta {
 
     @OneToMany(mappedBy = "ruta", cascade = CascadeType.ALL)
     private List<Tramo> tramos = new ArrayList<>();
+
+    @Column(name="distancia_total_km")
+    private Double distanciaTotalKm;
+
+    @Column(name="tiempo_estimado_total_minutos")
+    private Integer tiempoEstimadoTotalMinutos;
+
+    @Column(name="costo_estimado_total")
+    private BigDecimal costoEstimadoTotal;
+
+    public void setCantidadTramos(int i) {
+    }
 }
 
