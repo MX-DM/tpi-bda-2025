@@ -25,8 +25,8 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
     }
 
-    @ExceptionHandler(CambioDeEstadoInvalido.class)
-    public ResponseEntity<ErrorResponseDTO> handleSolicitudInvalida(CambioDeEstadoInvalido ex, WebRequest request) {
+    @ExceptionHandler(CambioDeEstadoInvalidoException.class)
+    public ResponseEntity<ErrorResponseDTO> handleSolicitudInvalida(CambioDeEstadoInvalidoException ex, WebRequest request) {
         ErrorResponseDTO error = new ErrorResponseDTO(
                 LocalDateTime.now(),
                 HttpStatus.BAD_REQUEST.value(),
@@ -54,7 +54,7 @@ public class GlobalExceptionHandler {
         ErrorResponseDTO error = new ErrorResponseDTO(
                 LocalDateTime.now(),
                 HttpStatus.CONFLICT.value(),
-                "Conflict",
+                "Conflicto",
                 ex.getMessage(),
                 request.getDescription(false)
         );
@@ -72,6 +72,18 @@ public class GlobalExceptionHandler {
         );
         // Potencialmente loguear este error
         return new ResponseEntity<>(error, HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
+    @ExceptionHandler(NoAplicaException.class)
+    public ResponseEntity<ErrorResponseDTO> handleNoAplica(NoAplicaException ex, WebRequest request) {
+        ErrorResponseDTO error = new ErrorResponseDTO(
+                LocalDateTime.now(),
+                HttpStatus.CONFLICT.value(),
+                "Conflicto",
+                ex.getMessage(),
+                request.getDescription(false)
+        );
+        return new ResponseEntity<>(error, HttpStatus.CONFLICT);
     }
 
     @ExceptionHandler(Exception.class)

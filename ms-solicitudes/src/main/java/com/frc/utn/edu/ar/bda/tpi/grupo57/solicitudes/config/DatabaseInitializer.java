@@ -14,16 +14,14 @@ import org.springframework.transaction.annotation.Transactional;
 public class DatabaseInitializer implements CommandLineRunner {
 
     private final ClienteService clienteService;
-    private final ContenedorService contenedorService;
-    private final SolicitudService solicitudService;
     private final EstadoSolicitudService estadoSolicitudService;
     private final EstadoContenedorService estadoContenedorService;
 
     @Override
     @Transactional
-    public void run(String... args) throws Exception {
-        Cliente cliente1 = new Cliente("Juan", "Perez", "351001122");
-        Cliente cliente2 = new Cliente("Pablo", "Gomez", "3574141414");
+    public void run(String... args) {
+        Cliente cliente1 = new Cliente("Juan", "Perez", "351001122", "UUID1");
+        Cliente cliente2 = new Cliente("Pablo", "Gomez", "3574141414", "UUID2");
 
         clienteService.obtenerOCrear(cliente1);
         clienteService.obtenerOCrear(cliente2);
@@ -81,7 +79,7 @@ public class DatabaseInitializer implements CommandLineRunner {
 
         EstadoContenedor estadoContenedorExtraviado = new EstadoContenedor(
                 EstadoContenedor.Cancelado,
-                "El contenedor está CANCELADO porque sufrió un robo o perdida por mala logistica."
+                "El contenedor está CANCELADO porque sufrió un robo o perdida por mala logística."
         );
 
         estadoContenedorService.obtenerOCrear(estadoContenedorEnEspera);

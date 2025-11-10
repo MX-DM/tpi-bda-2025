@@ -3,7 +3,7 @@ package com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.services;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.client.LogisticaApiClient;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.dto.*;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.model.*;
-import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.exception.CambioDeEstadoInvalido;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.exception.CambioDeEstadoInvalidoException;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.repository.*;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -239,7 +239,7 @@ public class SolicitudService {
 
         if(!solicitud.getEstadoSolicitud().puedeAvanzarA(estadoSolicitud)) {
             // checkear si el cambio de estado es válido
-            throw new CambioDeEstadoInvalido("El cambio de estado de la solicitud de '"+ solicitud.getEstadoSolicitud().getNombre() + "' a '" + estadoSolicitud.getNombre() + "' es inválido.");
+            throw new CambioDeEstadoInvalidoException("El cambio de estado de la solicitud de '"+ solicitud.getEstadoSolicitud().getNombre() + "' a '" + estadoSolicitud.getNombre() + "' es inválido.");
         };
         solicitud.setEstadoSolicitud(estadoSolicitud);
 
@@ -285,5 +285,13 @@ public class SolicitudService {
         EstadoContenedor estadoContenedor = estadoContenedorService.obtenerPorNombre(EstadoContenedor.Cancelado);
 
         actualizarEstadoSolicitud(rutaId, estadoSolicitud, estadoContenedor);
+    }
+
+    public boolean estaEnBorradorLaSolicitudDelContenedor(Long contenedorId){
+        Solicitud solicitud = solicitudRepository.findByContenedorContenedorId(contenedorId);
+        if (solicitud == null) {
+            return false;
+        }
+        return solicitud.getEstadoSolicitud().getNombre().equals(EstadoSolicitud.EnBorrador);
     }
 }

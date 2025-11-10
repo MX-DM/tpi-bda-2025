@@ -23,9 +23,13 @@ public class Cliente {
     @Column(length = 20, nullable = false)
     private String telefono;
 
-    public Cliente(String nombre, String apellido, String telefono) {
+    @Column(name = "keycloak_id", nullable = false, unique = true, length = 60)
+    private String keycloakId;
+
+    public Cliente(String nombre, String apellido, String telefono, String keycloakId) {
         this.nombre = nombre;
         this.apellido = apellido;
         this.telefono = telefono;
+        this.keycloakId = keycloakId;
     }
 }

@@ -12,4 +12,6 @@ public interface SolicitudRepository extends JpaRepository<Solicitud, Long> {
     List<Solicitud> findByClienteClienteId(Long clienteId);
 
     Solicitud findByRutaId(Long rutaId);
+
+    Solicitud findByContenedorContenedorId(Long contenedorId);
 }

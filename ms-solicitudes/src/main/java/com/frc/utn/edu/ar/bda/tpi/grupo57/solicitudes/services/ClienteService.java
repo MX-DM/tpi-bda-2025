@@ -2,6 +2,7 @@ package com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.services;
 
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.dto.ClienteDTO;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.model.Cliente;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.exception.NoAplicaException;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.repository.ClienteRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -10,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -50,8 +52,11 @@ public class ClienteService {
     }
 
     @Transactional
-    public ClienteDTO modificarCliente(Cliente clienteActualizado) {
-        clienteRepository.findById(clienteActualizado.getClienteId())
+    public ClienteDTO modificarCliente(Cliente clienteActualizado, Long id) {
+        if(!Objects.equals(clienteActualizado.getClienteId(), id)) {
+            throw new NoAplicaException("Los IDs de cliente no coinciden");
+        }
+        clienteRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Cliente no encontrado"));
 
         return convertirEnClienteDTO(clienteRepository.save(clienteActualizado));

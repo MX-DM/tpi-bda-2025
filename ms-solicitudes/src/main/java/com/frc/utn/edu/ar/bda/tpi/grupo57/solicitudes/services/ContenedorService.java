@@ -3,34 +3,30 @@ package com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.services;
 
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.dto.ContenedorDetalleDTO;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.dto.HistorialEstadoDTO;
-import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.model.Contenedor;
-import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.model.EstadoContenedor;
-import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.model.HistorialEstadoContenedor;
-import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.exception.CambioDeEstadoInvalido;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.model.*;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.exception.CambioDeEstadoInvalidoException;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.exception.NoAplicaException;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.repository.ContenedorRepository;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.repository.HistorialEstadoContenedorRepository;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.repository.SolicitudRepository;
 import jakarta.persistence.EntityNotFoundException;
+import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 @Transactional
+@AllArgsConstructor
 public class ContenedorService {
 
     private final ContenedorRepository contenedorRepository;
     private final HistorialEstadoContenedorRepository historialRepository;
     private final EstadoContenedorService estadoContenedorService;
-
-    public ContenedorService(ContenedorRepository contenedorRepository,
-                             HistorialEstadoContenedorRepository historialRepository, EstadoContenedorService estadoContenedorService) {
-        this.contenedorRepository = contenedorRepository;
-        this.historialRepository = historialRepository;
-        this.estadoContenedorService = estadoContenedorService;
-    }
-
+    private final SolicitudRepository  solicitudRepository;
     public Contenedor obtenerOCrear(Contenedor contenedor) {
         if (contenedor.getContenedorId() == null) {
             return crearContenedor(contenedor);
@@ -67,9 +63,25 @@ public class ContenedorService {
         return contenedorRepository.findAll();
     }
 
-    public Contenedor modificarContenedor(Contenedor contenedor) {
-        contenedorRepository.findById(contenedor.getContenedorId())
+    public boolean estaEnBorradorLaSolicitudDelContenedor(Long contenedorId){
+        Solicitud solicitud = solicitudRepository.findByContenedorContenedorId(contenedorId);
+        if (solicitud == null) {
+            return false;
+        }
+        return solicitud.getEstadoSolicitud().getNombre().equals(EstadoSolicitud.EnBorrador);
+    }
+
+    public Contenedor modificarContenedor(Long id, Contenedor contenedor) {
+        if(!Objects.equals(contenedor.getContenedorId(), id)) {
+            throw new NoAplicaException("Solicitud inválida. Los IDs no coinciden.");
+        }
+        contenedorRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Contenedor no encontrado"));
+
+        if(!estaEnBorradorLaSolicitudDelContenedor(id)) {
+            throw new NoAplicaException("No se puede modificar un contenedor que ya está en camino.");
+        }
+
         return contenedorRepository.save(contenedor);
     }
 
@@ -107,7 +119,7 @@ public class ContenedorService {
 
     public void agregarHistorialAContenedor(Contenedor contenedor, EstadoContenedor estadoContenedor) {
         if(!contenedor.getEstadoContenedor().puedeAvanzarA(estadoContenedor)) {
-            throw new CambioDeEstadoInvalido("El cambio de estado del contenedor de '"+ contenedor.getEstadoContenedor().getNombre() + "' a '" + estadoContenedor.getNombre() + "' es inválido.");
+            throw new CambioDeEstadoInvalidoException("El cambio de estado del contenedor de '"+ contenedor.getEstadoContenedor().getNombre() + "' a '" + estadoContenedor.getNombre() + "' es inválido.");
         }
         HistorialEstadoContenedor ultimo = obtenerUltimoHistorial(contenedor);
 
