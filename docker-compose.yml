@@ -1,52 +1,68 @@
-version: '3.9'
+version: "3.9"
 
 services:
-  mysql:
+  mysql-logistica:
     image: mysql:8
-    container_name: mysql-db
+    container_name: mysql-logistica
     environment:
       MYSQL_ROOT_PASSWORD: root
       MYSQL_DATABASE: ms_logistica
-      MYSQL_USER: user
-      MYSQL_PASSWORD: pass
-    ports:
-      - "3306:3306"
     volumes:
-      - mysql-data:/var/lib/mysql
-      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+      - mysql-logistica-data:/var/lib/mysql
+    networks:
+      - backend
+
+  mysql-solicitudes:
+    image: mysql:8
+    container_name: mysql-solicitudes
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: solicitudesdb
+    volumes:
+      - mysql-solicitudes-data:/var/lib/mysql
     networks:
       - backend
 
   ms-logistica:
     build: ./ms-logistica
     container_name: ms-logistica
-    ports:
-      - "8082:8082"
     environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/ms_logistica
-      SPRING_DATASOURCE_USERNAME: user
-      SPRING_DATASOURCE_PASSWORD: pass
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql-logistica:3306/ms_logistica
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
     depends_on:
-      - mysql
+      - mysql-logistica
     networks:
       - backend
+    # NO ports → se mantiene interno
 
   ms-solicitudes:
     build: ./ms-solicitudes
     container_name: ms-solicitudes
-    ports:
-      - "8083:8083"
     environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/solicitudesdb
-      SPRING_DATASOURCE_USERNAME: user
-      SPRING_DATASOURCE_PASSWORD: pass
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql-solicitudes:3306/solicitudesdb
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
     depends_on:
-      - mysql
+      - mysql-solicitudes
+    networks:
+      - backend
+    # NO ports → se mantiene interno
+
+  api-gateway:
+    build: ./api-gateway
+    container_name: api-gateway
+    ports:
+      - "8080:8080"     # ✅ único servicio expuesto
+    depends_on:
+      - ms-logistica
+      - ms-solicitudes
     networks:
       - backend
 
 volumes:
-  mysql-data:
+  mysql-logistica-data:
+  mysql-solicitudes-data:
 
 networks:
   backend:
