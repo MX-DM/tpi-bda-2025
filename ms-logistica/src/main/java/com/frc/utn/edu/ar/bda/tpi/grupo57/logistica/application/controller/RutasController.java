@@ -2,11 +2,11 @@ package com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.application.controller;
 
 import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.dto.*;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.model.*;
-import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.repository.*;
-import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.service.RoutePlannerService;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.service.RoutePlannerService;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.repository.CamionRepository;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.repository.TramoRepository;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.stream.Collectors;
 
 @RestController

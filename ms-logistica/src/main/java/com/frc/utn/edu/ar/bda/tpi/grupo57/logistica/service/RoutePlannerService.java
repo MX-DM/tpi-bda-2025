@@ -1,10 +1,10 @@
-package com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.service;
+package com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.service;
 
 import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.dto.GenerateRouteRequest;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.model.*;
-import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.repository.*;
-import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.service.helper.CamionAverages;
-import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.service.helper.RouteMetrics;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.service.helper.CamionAverages;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.service.helper.RouteMetrics;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.repository.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

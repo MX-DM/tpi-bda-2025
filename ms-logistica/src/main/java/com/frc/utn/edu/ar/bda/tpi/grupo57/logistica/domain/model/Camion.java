@@ -35,5 +35,10 @@ public class Camion {
     // Relaciones
     @OneToMany(mappedBy = "camion")
     private List<Tramo> tramos = new ArrayList<>();
+
+    public boolean isOcupado() {
+        return !this.disponible;
+    }
+
 }
 

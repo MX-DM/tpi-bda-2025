@@ -1,7 +1,7 @@
 package com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.application.controller;
 
 import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.model.Ubicacion;
-import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.service.UbicacionService;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.service.UbicacionService;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;

@@ -1,7 +1,7 @@
 package com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.application.controller;
 
 import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.model.Transportista;
-import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.service.TransportistaService;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.service.TransportistaService;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;

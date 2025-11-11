@@ -1,6 +1,6 @@
-package com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.service;
+package com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.service;
 
-import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.service.helper.RouteMetrics;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.service.helper.RouteMetrics;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;

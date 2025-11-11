@@ -1,9 +1,9 @@
-package com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.service;
+package com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.service;
 
 // TruckSelectorService.java
 import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.model.Camion;
-import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.repository.CamionRepository;
-import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.service.helper.CamionAverages;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.repository.CamionRepository;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.service.helper.CamionAverages;
 import org.springframework.stereotype.Service;
 
 import java.util.List;

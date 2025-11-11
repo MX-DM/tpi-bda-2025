@@ -1,7 +1,7 @@
-package com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.service;
+package com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.service;
 
 import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.model.Ciudad;
-import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.repository.CiudadRepository;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.repository.CiudadRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
 

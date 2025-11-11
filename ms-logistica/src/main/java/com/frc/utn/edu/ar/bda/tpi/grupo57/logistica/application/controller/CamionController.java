@@ -1,7 +1,7 @@
 package com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.application.controller;
 
 import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.model.Camion;
-import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.service.CamionService;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.service.CamionService;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 

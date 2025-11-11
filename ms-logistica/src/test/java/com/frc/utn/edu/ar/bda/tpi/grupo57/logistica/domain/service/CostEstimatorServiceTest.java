@@ -1,7 +1,8 @@
 package com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.service;
 
 import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.model.*;
-import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.service.helper.CamionAverages;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.service.CostEstimatorService;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.service.helper.CamionAverages;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;

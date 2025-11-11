@@ -28,21 +28,19 @@ public class Tramo {
     private TipoTramo tipoTramo;
 
     @ManyToOne
-    @JoinColumn(name = "transportista_id", nullable = false)
-    private Transportista transportista;
+    @JoinColumn(name = "transportista_id")
+    private Transportista transportista; // puede ser null al principio
 
     @ManyToOne
-    @JoinColumn(name = "camion_dominio", nullable = false)
-    private Camion camion;
+    @JoinColumn(name = "camion_dominio")
+    private Camion camion; // puede ser null al principio
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private LocalDateTime fechaHoraInicioEstimada;
+    private EstadoTramo estado = EstadoTramo.SIN_ASIGNAR;
 
-    @Column
-    private LocalDateTime fechaHoraFinEstimada;
-
-    @OneToMany(mappedBy = "tramo", cascade = CascadeType.ALL)
-    private List<HistorialEstadoTramo> historialEstados = new ArrayList<>();
+    private LocalDateTime inicioViaje;
+    private LocalDateTime finViaje;
 
     @Column(name="distancia_km")
     private Double distanciaKm;
@@ -50,7 +48,7 @@ public class Tramo {
     @Column(name="tiempo_estimado_minutos")
     private Integer tiempoEstimadoMinutos;
 
-    @Column(name="estadia_dias") // 0 si no hay estadía
+    @Column(name="estadia_dias")
     private Integer estadiaDias;
 
     @Column(name="costo_estimado")
@@ -64,5 +62,6 @@ public class Tramo {
     @JoinColumn(name="ubicacion_destino_id")
     private Ubicacion destino;
 
+    @OneToMany(mappedBy = "tramo", cascade = CascadeType.ALL)
+    private List<HistorialEstadoTramo> historialEstados = new ArrayList<>();
 }
-

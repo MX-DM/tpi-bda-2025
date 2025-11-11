@@ -2,8 +2,10 @@ package com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.service;
 
 import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.dto.GenerateRouteRequest;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.model.*;
-import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.repository.*;
-import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.service.helper.RouteMetrics;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.service.GoogleMapsService;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.service.RoutePlannerService;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.service.helper.RouteMetrics;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.repository.UbicacionRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -14,7 +16,6 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;

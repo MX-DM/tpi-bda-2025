@@ -1,4 +1,4 @@
-package com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.service.helper;
+package com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.service.helper;
 
 // CamionAverages.java
 

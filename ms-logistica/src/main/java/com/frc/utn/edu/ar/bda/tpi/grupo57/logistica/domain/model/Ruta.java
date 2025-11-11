@@ -36,7 +36,5 @@ public class Ruta {
     @Column(name="costo_estimado_total")
     private BigDecimal costoEstimadoTotal;
 
-    public void setCantidadTramos(int i) {
-    }
 }
 

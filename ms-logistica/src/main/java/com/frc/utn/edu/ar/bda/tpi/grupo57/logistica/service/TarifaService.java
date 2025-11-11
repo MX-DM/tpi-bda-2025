@@ -1,7 +1,7 @@
-package com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.service;
+package com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.service;
 
 import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.model.Tarifa;
-import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.repository.TarifaRepository;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.repository.TarifaRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;

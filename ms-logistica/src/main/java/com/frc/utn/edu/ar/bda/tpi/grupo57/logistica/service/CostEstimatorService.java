@@ -1,10 +1,10 @@
-package com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.service;
+package com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.service;
 
 
 import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.model.Tarifa;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.model.TipoUbicacion;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.model.Tramo;
-import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.service.helper.CamionAverages;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.service.helper.CamionAverages;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
