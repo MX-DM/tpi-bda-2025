@@ -77,16 +77,32 @@ public class SecurityConfig {
     @Bean
     public Converter<Jwt, ? extends AbstractAuthenticationToken> jwtAuthenticationConverter() {
         return jwt -> {
+            // Roles de usuario (realm_access)
             Map<String, Object> realmAccess = jwt.getClaim("realm_access");
-            @SuppressWarnings("unchecked")
-            List<String> roles = Optional.ofNullable(realmAccess)
+            List<String> realmRoles = Optional.ofNullable(realmAccess)
                     .map(ra -> (List<String>) ra.get("roles"))
                     .orElse(Collections.emptyList());
 
-            Collection<GrantedAuthority> authorities = roles.stream()
+            // Roles de cliente (resource_access)
+            Map<String, Object> resourceAccess = jwt.getClaim("resource_access");
+            List<String> clientRoles = resourceAccess != null
+                    ? resourceAccess.values().stream()
+                    .filter(Map.class::isInstance)
+                    .map(Map.class::cast)
+                    .filter(m -> m.containsKey("roles"))
+                    .flatMap(m -> ((List<String>) m.get("roles")).stream())
+                    .toList()
+                    : Collections.emptyList();
+
+            // Combinar ambos
+            Set<String> allRoles = new HashSet<>();
+            allRoles.addAll(realmRoles);
+            allRoles.addAll(clientRoles);
+
+            Collection<GrantedAuthority> authorities = allRoles.stream()
                     .map(role -> "ROLE_" + role.toUpperCase())
                     .map(SimpleGrantedAuthority::new)
-                    .collect(Collectors.toList());
+                    .collect(Collectors.toSet());
 
             return new JwtAuthenticationToken(jwt, authorities, jwt.getSubject());
         };
