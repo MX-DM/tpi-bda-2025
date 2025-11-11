@@ -1,0 +1,52 @@
+package com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.controller;
+
+import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.dto.ClienteDTO;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.model.Cliente;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.security.SecurityExpressions;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.services.ClienteService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
+import java.util.List;
+
+@RestController
+@RequestMapping("/cliente")
+public class ClienteController {
+
+    private final ClienteService clienteService;
+
+    public ClienteController(ClienteService clienteService) {
+        this.clienteService = clienteService;
+    }
+
+    @PreAuthorize("hasAnyRole('OPERADOR','ADMIN')")
+    @GetMapping
+    public List<ClienteDTO> listarClientes() {
+        return clienteService.obtenerTodos();
+    }
+
+    @GetMapping("/cliente/{id}")
+    @PreAuthorize(SecurityExpressions.OPERADOR_OR_OWNER)
+    public ResponseEntity<ClienteDTO> obtenerClientePorId(@PathVariable Long id) {
+        return ResponseEntity.ok(clienteService.obtenerPorId(id));
+    }
+
+    @PreAuthorize(SecurityExpressions.CLIENTE_ONLY)
+    @PostMapping
+    public ResponseEntity<ClienteDTO> crearCliente(@RequestBody Cliente cliente, Authentication authentication) {
+        String keycloakId = authentication.getName(); // el "sub" del JWT
+        cliente.setKeycloakId(keycloakId);
+
+        ClienteDTO dto = clienteService.convertirEnClienteDTO(clienteService.obtenerOCrear(cliente));
+        return ResponseEntity.status(HttpStatus.CREATED).body(dto);
+    }
+
+    @PreAuthorize(SecurityExpressions.OPERADOR_OR_OWNER)
+    @PutMapping("/{id}")
+    public ClienteDTO modificarCliente(@RequestBody Cliente cliente, @PathVariable Long id) {
+        return clienteService.modificarCliente(cliente, id);
+    }
+
+}

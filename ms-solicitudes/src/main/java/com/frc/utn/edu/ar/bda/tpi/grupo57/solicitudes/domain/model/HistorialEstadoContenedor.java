@@ -23,6 +23,9 @@ public class HistorialEstadoContenedor {
     @JoinColumn(name = "estado_contenedor_id", nullable = false)
     private EstadoContenedor estadoContenedor;
 
+    @Column
     private LocalDateTime fechaInicio;
+
+    @Column
     private LocalDateTime fechaFin;
 }

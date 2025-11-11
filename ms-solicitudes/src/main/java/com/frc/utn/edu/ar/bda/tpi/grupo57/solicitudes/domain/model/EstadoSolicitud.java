@@ -10,6 +10,12 @@ import lombok.*;
 @AllArgsConstructor
 public class EstadoSolicitud {
 
+    public static String EnBorrador = "EnBorrador";
+    public static String Programada = "Programada";
+    public static String EnTransito = "EnTransito";
+    public static String Entregada = "Entregada";
+    public static String Cancelada = "Cancelada";
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long estadoSolicitudId;
@@ -23,5 +29,22 @@ public class EstadoSolicitud {
     public EstadoSolicitud(String nombre, String descripcion) {
         this.nombre = nombre;
         this.descripcion = descripcion;
+    }
+
+    public boolean puedeAvanzarA(EstadoSolicitud estadoSolicitud) {
+        if(getNombre().equals(EnBorrador)){
+            return estadoSolicitud.getNombre().equals(Programada) ||  estadoSolicitud.getNombre().equals(Cancelada);
+        }
+
+        if(getNombre().equals(Programada)){
+            return estadoSolicitud.getNombre().equals(EnTransito) ||  estadoSolicitud.getNombre().equals(Cancelada);
+        }
+
+        if(getNombre().equals(EnTransito)){
+            return estadoSolicitud.getNombre().equals(Entregada) || estadoSolicitud.getNombre().equals(Cancelada);
+        }
+
+        // Cancelada y Entregada son estados finales!!
+        return false;
     }
 }
