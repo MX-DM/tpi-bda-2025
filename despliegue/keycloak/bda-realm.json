@@ -1,0 +1,79 @@
+{
+  "realm": "bda-realm",
+  "enabled": true,
+  "roles": {
+    "realm": [
+      { "name": "CLIENTE", "description": "Cliente del sistema" },
+      { "name": "OPERADOR", "description": "Empleado operador del sistema" },
+      { "name": "TRANSPORTISTA", "description": "Transportista que gestiona rutas y entregas" },
+      { "name": "ADMIN", "description": "Administrador general" },
+      { "name": "INTERNAL_SERVICE", "description": "Comunicación interna entre microservicios" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "frontend-gateway",
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "redirectUris": ["*"],
+      "webOrigins": ["*"],
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false
+    },
+    {
+      "clientId": "ms-solicitudes",
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "ms-solicitudes-secret",
+      "serviceAccountsEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "standardFlowEnabled": false,
+      "authorizationServicesEnabled": false,
+      "fullScopeAllowed": true
+    },
+    {
+      "clientId": "ms-logistica",
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "ms-logistica-secret",
+      "serviceAccountsEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "standardFlowEnabled": false,
+      "authorizationServicesEnabled": false,
+      "fullScopeAllowed": true
+    }
+  ],
+  "serviceAccountRoles": {
+    "ms-solicitudes": [
+      {
+        "clientRole": false,
+        "name": "INTERNAL_SERVICE"
+      }
+    ],
+    "ms-logistica": [
+      {
+        "clientRole": false,
+        "name": "INTERNAL_SERVICE"
+      }
+    ]
+  },
+  "users": [
+    {
+      "username": "admin",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "System",
+      "lastName": "Admin",
+      "email": "admin@bda.local",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "admin",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["ADMIN"]
+    }
+  ]
+}
