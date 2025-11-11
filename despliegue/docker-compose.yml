@@ -1,0 +1,154 @@
+version: "3.9"
+
+services:
+  # =====================================================
+  # API GATEWAY
+  # =====================================================
+  api-gateway:
+    container_name: ${API_GATEWAY_NAME}
+    build:
+      context: ../ApiGateway
+      dockerfile: ../despliegue/Dockerfile.gateway
+    ports:
+      - "${API_GATEWAY_PORT}:8080"
+    depends_on:
+      - keycloak
+      - ms-solicitudes
+      - ms-logistica
+    networks:
+      - ${NETWORK_NAME}
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+
+  # =====================================================
+  # MICROSERVICIO: SOLICITUDES
+  # =====================================================
+  ms-solicitudes:
+    container_name: ${MS_SOLICITUDES_NAME}
+    build:
+      context: ../ms-solicitudes
+      dockerfile: ../despliegue/Dockerfile.ms-solicitudes
+    ports:
+      - "${MS_SOLICITUDES_PORT}:8083"
+    environment:
+      - SERVER_PORT=${MS_SOLICITUDES_PORT}
+      - SPRING_DATASOURCE_URL=${MS_SOLICITUDES_DB_URL}
+      - SPRING_DATASOURCE_USERNAME=${MS_SOLICITUDES_DB_USER}
+      - SPRING_DATASOURCE_PASSWORD=${MS_SOLICITUDES_DB_PASSWORD}
+      - JPA_DDL_AUTO=${JPA_DDL_AUTO}
+      - JPA_SHOW_SQL=${JPA_SHOW_SQL}
+      - JPA_FORMAT_SQL=${JPA_FORMAT_SQL}
+      - KEYCLOAK_ISSUER_URI=${MS_SOLICITUDES_KEYCLOAK_ISSUER_URI}
+      - KEYCLOAK_TOKEN_URL=${MS_SOLICITUDES_KEYCLOAK_TOKEN_URL}
+      - KEYCLOAK_CLIENT_ID=${MS_SOLICITUDES_KEYCLOAK_CLIENT_ID}
+      - KEYCLOAK_CLIENT_SECRET=${MS_SOLICITUDES_KEYCLOAK_CLIENT_SECRET}
+      - API_LOGISTICA_BASE_URL=${API_LOGISTICA_BASE_URL}
+    depends_on:
+      - solicitudesdb
+      - keycloak
+    networks:
+      - ${NETWORK_NAME}
+
+  solicitudesdb:
+    container_name: ${MS_SOLICITUDES_DB_CONTAINER}
+    image: mysql:8.0
+    restart: always
+    environment:
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
+      - MYSQL_DATABASE=${MS_SOLICITUDES_DB_NAME}
+      - MYSQL_USER=${MS_SOLICITUDES_DB_USER}
+      - MYSQL_PASSWORD=${MS_SOLICITUDES_DB_PASSWORD}
+    ports:
+      - "${MS_SOLICITUDES_DB_PORT}:3306"
+    volumes:
+      - ./mysql/solicitudes-init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - ${NETWORK_NAME}
+
+  # =====================================================
+  # MICROSERVICIO: LOGISTICA
+  # =====================================================
+  ms-logistica:
+    container_name: ${MS_LOGISTICA_NAME}
+    build:
+      context: ../ms-logistica
+      dockerfile: ../despliegue/Dockerfile.ms-logistica
+    ports:
+      - "${MS_LOGISTICA_PORT}:8084"
+    environment:
+      - SERVER_PORT=${MS_LOGISTICA_PORT}
+      - SPRING_DATASOURCE_URL=${MS_LOGISTICA_DB_URL}
+      - SPRING_DATASOURCE_USERNAME=${MS_LOGISTICA_DB_USER}
+      - SPRING_DATASOURCE_PASSWORD=${MS_LOGISTICA_DB_PASSWORD}
+      - JPA_DDL_AUTO=${JPA_DDL_AUTO}
+      - JPA_SHOW_SQL=${JPA_SHOW_SQL}
+      - JPA_FORMAT_SQL=${JPA_FORMAT_SQL}
+      - KEYCLOAK_ISSUER_URI=${MS_LOGISTICA_KEYCLOAK_ISSUER_URI}
+      - KEYCLOAK_TOKEN_URL=${MS_LOGISTICA_KEYCLOAK_TOKEN_URL}
+      - KEYCLOAK_CLIENT_ID=${MS_LOGISTICA_KEYCLOAK_CLIENT_ID}
+      - KEYCLOAK_CLIENT_SECRET=${MS_LOGISTICA_KEYCLOAK_CLIENT_SECRET}
+    depends_on:
+      - logisticadb
+      - keycloak
+    networks:
+      - ${NETWORK_NAME}
+
+  logisticadb:
+    container_name: ${MS_LOGISTICA_DB_CONTAINER}
+    image: mysql:8.0
+    restart: always
+    environment:
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
+      - MYSQL_DATABASE=${MS_LOGISTICA_DB_NAME}
+      - MYSQL_USER=${MS_LOGISTICA_DB_USER}
+      - MYSQL_PASSWORD=${MS_LOGISTICA_DB_PASSWORD}
+    ports:
+      - "${MS_LOGISTICA_DB_PORT}:3306"
+    volumes:
+      - ./mysql/logistica-init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - ${NETWORK_NAME}
+
+  # =====================================================
+  # KEYCLOAK
+  # =====================================================
+  keycloak:
+    container_name: ${KEYCLOAK_CONTAINER}
+    image: quay.io/keycloak/keycloak:24.0.1
+    command: start-dev --import-realm
+    ports:
+      - "${KEYCLOAK_PORT}:8080"
+    environment:
+      - KEYCLOAK_ADMIN=${KEYCLOAK_ADMIN}
+      - KEYCLOAK_ADMIN_PASSWORD=${KEYCLOAK_ADMIN_PASSWORD}
+      - KC_DB=mysql
+      - KC_DB_URL=jdbc:mysql://${KEYCLOAK_DB_CONTAINER}:3306/${KEYCLOAK_DB_NAME}
+      - KC_DB_USERNAME=${KEYCLOAK_DB_USER}
+      - KC_DB_PASSWORD=${KEYCLOAK_DB_PASSWORD}
+    volumes:
+      - ../keycloak/bda-realm.json:/opt/keycloak/data/import/bda-realm.json
+    depends_on:
+      - keycloakdb
+    networks:
+      - ${NETWORK_NAME}
+
+  keycloakdb:
+    container_name: ${KEYCLOAK_DB_CONTAINER}
+    image: mysql:8.0
+    restart: always
+    environment:
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
+      - MYSQL_DATABASE=${KEYCLOAK_DB_NAME}
+      - MYSQL_USER=${KEYCLOAK_DB_USER}
+      - MYSQL_PASSWORD=${KEYCLOAK_DB_PASSWORD}
+    ports:
+      - "${KEYCLOAK_DB_PORT}:3306"
+    networks:
+      - ${NETWORK_NAME}
+
+# =====================================================
+# RED COMPARTIDA
+# =====================================================
+networks:
+  ${NETWORK_NAME}:
+    driver: bridge
