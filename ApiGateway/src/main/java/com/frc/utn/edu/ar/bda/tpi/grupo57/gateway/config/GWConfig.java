@@ -13,14 +13,16 @@ public class GWConfig {
     @Bean
     public RouteLocator configurarRutas(RouteLocatorBuilder builder,
                                         @Value("${ApiGateway.url-microservicio-solicitudes}") String uriSolicitudes,
-                                        @Value("${ApiGateway.url-microservicio-logistica}") String uriLogistica) {
+                                        @Value("${ApiGateway.url-microservicio-logistica}") String uriLogistica,
+                                        @Value("${ApiGateway.url-keycloak}") String uriKeycloak) {
         return builder.routes()
-                // Ruteo al Microservicio de Personas
+                // Solicitudes
                 .route(p -> p.path("/api/solicitudes/**").uri(uriSolicitudes))
-                // Ruteo al Microservicio de Entradas
+                // Logística
                 .route(p -> p.path("/api/logistica/**").uri(uriLogistica))
+                // Keycloak (login, token, jwks, logout, etc.)
+                .route(p -> p.path("/auth/**").uri(uriKeycloak))
                 .build();
-
     }
 
 }
