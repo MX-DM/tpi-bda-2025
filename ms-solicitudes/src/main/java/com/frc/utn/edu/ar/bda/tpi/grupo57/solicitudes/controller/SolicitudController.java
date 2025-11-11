@@ -73,7 +73,7 @@ public class SolicitudController {
         return ResponseEntity.status(HttpStatus.OK).build();
     }
 
-    @PreAuthorize(SecurityExpressions.INTERNO_ONLY)
+    @PreAuthorize(SecurityExpressions.OPERADOR_OR_OWNER_SOLICITUD)
     @GetMapping("/{id}")
     public ResponseEntity<SolicitudCreadaDTO> obtenerSolicitud(@PathVariable Long id) {
         return ResponseEntity.ok(solicitudService.obtenerSolicitudDetallada(id));
@@ -82,7 +82,6 @@ public class SolicitudController {
     /*
         CONTENEDOR
     */
-
     @PreAuthorize(SecurityExpressions.INTERNO_ONLY)
     @PostMapping("/contenedor-en-deposito/{rutaId}")
     public ResponseEntity<Void> contenedorDeSolicitudEnDeposito(@PathVariable Long rutaId) {

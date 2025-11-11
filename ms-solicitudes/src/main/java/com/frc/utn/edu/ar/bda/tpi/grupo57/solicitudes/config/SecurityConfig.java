@@ -45,7 +45,7 @@ public class SecurityConfig {
                         // SOLICITUDES
                         .requestMatchers(HttpMethod.POST, "/solicitud").hasRole("CLIENTE")
                         .requestMatchers(HttpMethod.PATCH, "/solicitud/**").hasRole("CLIENTE")
-                        .requestMatchers(HttpMethod.POST, "/solicitud/*/programar").hasAnyRole("OPERADOR", "ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/solicitud/*/programar").hasAnyRole("OPERADOR", "ADMIN", "CLIENTE")
 
                         // Actualizaciones logísticas
                         .requestMatchers("/solicitud/en-transito/**",
