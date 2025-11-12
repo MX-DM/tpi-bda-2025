@@ -13,10 +13,22 @@ public class TransportistaController {
     public TransportistaController(TransportistaService service) { this.service = service; }
 
     @GetMapping
-    public List<Transportista> listar() { return service.listarTodos(); }
-    @GetMapping("/{id}") public Transportista obtener(@PathVariable Long id) { return service.obtener(id); }
+    public List<Transportista> listar() {
+        return service.listarTodos(); }
+
+    @GetMapping("/{id}")
+    public Transportista obtener(@PathVariable Long id) {
+        return service.obtener(id); }
+
     @PostMapping
-    public Transportista crear(@RequestBody Transportista t) { return service.guardar(t); }
-    @PutMapping("/{id}") public Transportista actualizar(@PathVariable Long id, @RequestBody Transportista t) { t.setId(id); return service.guardar(t); }
-    @DeleteMapping("/{id}") public void eliminar(@PathVariable Long id) { service.eliminar(id); }
+    public Transportista crear(@RequestBody Transportista t) {
+        return service.guardar(t); }
+
+    @PutMapping("/{id}")
+    public Transportista actualizar(@PathVariable Long id, @RequestBody Transportista t) {
+        t.setId(id); return service.guardar(t); }
+
+    @DeleteMapping("/{id}")
+    public void eliminar(@PathVariable Long id) {
+        service.eliminar(id); }
 }

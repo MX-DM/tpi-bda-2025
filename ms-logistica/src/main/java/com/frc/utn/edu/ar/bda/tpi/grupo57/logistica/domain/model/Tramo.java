@@ -37,10 +37,15 @@ public class Tramo {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private EstadoTramo estado = EstadoTramo.SIN_ASIGNAR;
+    private EstadoTramo estado;
 
     private LocalDateTime inicioViaje;
+
     private LocalDateTime finViaje;
+
+    private LocalDateTime fechaHoraInicioEstimada;
+
+    private LocalDateTime fechaHoraFinEstimada;
 
     @Column(name="distancia_km")
     private Double distanciaKm;

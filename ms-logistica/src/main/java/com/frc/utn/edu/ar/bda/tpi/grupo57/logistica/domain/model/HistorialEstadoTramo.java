@@ -23,7 +23,9 @@ public class HistorialEstadoTramo {
     @Column(nullable = false)
     private EstadoTramo estado;
 
-    private LocalDateTime fechaCambio;
+    private LocalDateTime fechaHoraInicio;
+
+    private LocalDateTime fechaHoraFin;
 
     private String observacion;
 }

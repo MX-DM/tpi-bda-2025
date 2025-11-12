@@ -162,6 +162,13 @@ public class RoutePlannerService {
         return ruta;
     }
 
+    @Transactional(readOnly = true)
+    public Ruta obtenerRutaPorId(Long id) {
+        return rutaRepository.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Ruta no encontrada con id: " + id));
+    }
+
+
     // -------------------------------------------------------------------------
 
     private Tramo crearTramo(Ubicacion origen, Ubicacion destino, RouteMetrics metrics) {
@@ -171,6 +178,7 @@ public class RoutePlannerService {
         tramo.setDistanciaKm(metrics.distanciaKm());
         tramo.setTiempoEstimadoMinutos((int) metrics.duracionMinutos());
         tramo.setEstadiaDias(destino.getTipoUbicacion() == TipoUbicacion.DEPOSITO ? 1 : 0);
+        tramo.setEstado(EstadoTramo.SIN_ASIGNAR);
 
         boolean origenDeposito = origen.getTipoUbicacion() == TipoUbicacion.DEPOSITO;
         boolean destinoDeposito = destino.getTipoUbicacion() == TipoUbicacion.DEPOSITO;

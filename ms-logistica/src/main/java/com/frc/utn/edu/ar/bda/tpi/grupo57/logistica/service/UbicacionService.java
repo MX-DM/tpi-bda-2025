@@ -1,6 +1,8 @@
 package com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.service;
 
+import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.dto.UbicacionDTO;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.model.Ciudad;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.model.TipoUbicacion;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.model.Ubicacion;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.repository.CiudadRepository;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.repository.UbicacionRepository;
@@ -45,13 +47,29 @@ public class UbicacionService {
         ubicacionRepository.deleteById(id);
     }
 
-    /**
-     * Método preparado para futura integración con Google Maps.
-     * Ejemplo: completar latitud/longitud a partir de la dirección textual.
-     */
-    public Ubicacion actualizarCoordenadas(Ubicacion ubicacion) {
-        // TODO: Integrar con Google Geocoding API
+    public List<Ubicacion> buscarPorTipoUbicacion(TipoUbicacion tipoUbicacion) {
+        return ubicacionRepository.findByTipoUbicacion(tipoUbicacion);
+
+    }
+
+    public List<Ubicacion> obtenerOrigenYDestino(Long origenId, Long destinoId) {
+        Ubicacion origen = obtenerPorId(origenId);
+        Ubicacion destino = obtenerPorId(destinoId);
+        return List.of(origen, destino);
+    }
+
+    public Ubicacion actualizar(Long id, UbicacionDTO dto) {
+        Ubicacion ubicacion = obtenerPorId(id);
+        if (dto.getDireccion() != null)
+            ubicacion.setDireccion(dto.getDireccion());
+        if (dto.getLatitud() != null)
+            ubicacion.setLatitud(Double.parseDouble(dto.getLatitud()));
+        if (dto.getLongitud() != null)
+            ubicacion.setLongitud(Double.parseDouble(dto.getLongitud()));
         return ubicacionRepository.save(ubicacion);
     }
+
+
+
 }
 

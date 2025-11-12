@@ -1,5 +1,6 @@
 package com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.repository;
 
+import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.model.TipoUbicacion;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.model.Ubicacion;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -25,4 +26,7 @@ public interface UbicacionRepository extends JpaRepository<Ubicacion, Long> {
                                           @Param("lng") double lng,
                                           @Param("radioKm") double radioKm,
                                           @Param("limit") int limit);
+
+    List<Ubicacion> findByTipoUbicacion(TipoUbicacion tipoUbicacion);
+
 }

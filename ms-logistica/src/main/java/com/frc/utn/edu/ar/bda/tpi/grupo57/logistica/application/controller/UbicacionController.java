@@ -1,10 +1,14 @@
 package com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.application.controller;
 
+import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.dto.UbicacionDTO;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.mapper.UbicacionMapper;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.model.TipoUbicacion;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.model.Ubicacion;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.service.UbicacionService;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/ubicaciones")
@@ -16,37 +20,45 @@ public class UbicacionController {
         this.ubicacionService = ubicacionService;
     }
 
+    /**
+     * Endpoint usado por ms-solicitudes para obtener ubicaciones de origen y destino.
+     * Si no se especifican, devuelve todas.
+     */
     @GetMapping
-    public List<Ubicacion> listar() {
-        return ubicacionService.listarTodas();
-    }
+    public List<UbicacionDTO> listarUbicaciones(
+            @RequestParam(required = false) Long origen,
+            @RequestParam(required = false) Long destino,
+            @RequestParam(required = false) TipoUbicacion tipo
+    ) {
+        List<Ubicacion> ubicaciones;
 
-    @GetMapping("/{id}")
-    public Ubicacion obtenerPorId(@PathVariable Long id) {
-        return ubicacionService.obtenerPorId(id);
+        if (origen != null && destino != null) {
+            ubicaciones = ubicacionService.obtenerOrigenYDestino(origen, destino);
+        } else {
+            if (tipo != null) {
+                ubicaciones = ubicacionService.buscarPorTipoUbicacion(tipo);
+            } else {
+                ubicaciones = ubicacionService.listarTodas();
+            }
+        }
+
+        return ubicaciones.stream()
+                .map(UbicacionMapper::toDto)
+                .collect(Collectors.toList());
     }
 
     @PostMapping
-    public Ubicacion crear(@RequestBody Ubicacion ubicacion) {
-        return ubicacionService.guardar(ubicacion);
+    public UbicacionDTO crearUbicacion(@RequestBody UbicacionDTO dto) {
+        Ubicacion ubicacion = UbicacionMapper.toEntity(dto);
+        Ubicacion guardada = ubicacionService.guardar(ubicacion);
+        return UbicacionMapper.toDto(guardada);
     }
 
     @PutMapping("/{id}")
-    public Ubicacion actualizar(@PathVariable Long id, @RequestBody Ubicacion ubicacion) {
-        ubicacion.setId(id);
-        return ubicacionService.guardar(ubicacion);
+    public UbicacionDTO modificarUbicacion(@PathVariable Long id, @RequestBody UbicacionDTO dto) {
+        return UbicacionMapper.toDto(ubicacionService.actualizar(id, dto));
     }
 
-    @DeleteMapping("/{id}")
-    public void eliminar(@PathVariable Long id) {
-        ubicacionService.eliminar(id);
-    }
 
-    // Endpoint opcional para completar coordenadas mediante Google Maps
-    @PutMapping("/{id}/coordenadas")
-    public Ubicacion actualizarCoordenadas(@PathVariable Long id) {
-        Ubicacion ubicacion = ubicacionService.obtenerPorId(id);
-        return ubicacionService.actualizarCoordenadas(ubicacion);
-    }
+
 }
-

@@ -10,5 +10,10 @@ public interface CamionRepository extends JpaRepository<Camion, String> {
     List<Camion> findByCapacidadPesoKgGreaterThanEqualAndCapacidadVolumenM3GreaterThanEqual(Double peso, Double volumen);
 
     List<Camion> findByDisponibleTrueAndCapacidadPesoKgGreaterThanEqualAndCapacidadVolumenM3GreaterThanEqual(Double peso, Double volumen);
+
+    List<Camion> findByDisponibleTrue();
+
+    List<Camion> findByDisponibleFalse();
+
 }
 
