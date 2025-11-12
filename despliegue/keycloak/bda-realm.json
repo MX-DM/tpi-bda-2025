@@ -1,6 +1,7 @@
 {
   "realm": "bda-realm",
   "enabled": true,
+
   "roles": {
     "realm": [
       { "name": "CLIENTE", "description": "Cliente del sistema" },
@@ -10,6 +11,7 @@
       { "name": "INTERNAL_SERVICE", "description": "Comunicación interna entre microservicios" }
     ]
   },
+
   "clients": [
     {
       "clientId": "frontend-gateway",
@@ -44,20 +46,7 @@
       "fullScopeAllowed": true
     }
   ],
-  "serviceAccountRoles": {
-    "ms-solicitudes": [
-      {
-        "clientRole": false,
-        "name": "INTERNAL_SERVICE"
-      }
-    ],
-    "ms-logistica": [
-      {
-        "clientRole": false,
-        "name": "INTERNAL_SERVICE"
-      }
-    ]
-  },
+
   "users": [
     {
       "username": "admin",
@@ -67,13 +56,23 @@
       "lastName": "Admin",
       "email": "admin@bda.local",
       "credentials": [
-        {
-          "type": "password",
-          "value": "admin",
-          "temporary": false
-        }
+        { "type": "password", "value": "admin", "temporary": false }
       ],
       "realmRoles": ["ADMIN"]
+    },
+
+    {
+      "username": "service-account-ms-solicitudes",
+      "enabled": true,
+      "serviceAccountClientId": "ms-solicitudes",
+      "realmRoles": ["INTERNAL_SERVICE"]
+    },
+
+    {
+      "username": "service-account-ms-logistica",
+      "enabled": true,
+      "serviceAccountClientId": "ms-logistica",
+      "realmRoles": ["INTERNAL_SERVICE"]
     }
   ]
 }

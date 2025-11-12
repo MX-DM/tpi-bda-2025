@@ -17,11 +17,17 @@ public class GWConfig {
                                         @Value("${ApiGateway.url-keycloak}") String uriKeycloak) {
         return builder.routes()
                 // Solicitudes
-                .route(p -> p.path("/api/solicitudes/**").uri(uriSolicitudes))
+                .route(p -> p.path("/api/solicitudes/**")
+                        .filters(f -> f.rewritePath("/api/solicitudes/(?<remaining>.*)", "/${remaining}"))
+                        .uri(uriSolicitudes))
                 // Logística
-                .route(p -> p.path("/api/logistica/**").uri(uriLogistica))
+                .route(p -> p.path("/api/logistica/**")
+                        .filters(f -> f.rewritePath("/api/logistica/(?<remaining>.*)", "/${remaining}"))
+                        .uri(uriLogistica))
                 // Keycloak (login, token, jwks, logout, etc.)
-                .route(p -> p.path("/auth/**").uri(uriKeycloak))
+                .route(p -> p.path("/auth/**")
+                        .filters(f -> f.rewritePath("/auth/(?<remaining>.*)", "/${remaining}"))
+                        .uri(uriKeycloak))
                 .build();
     }
 

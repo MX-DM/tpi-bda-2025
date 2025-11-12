@@ -5,8 +5,8 @@ services:
   api-gateway:
     container_name: ${API_GATEWAY_NAME}
     build:
-      context: ../ApiGateway
-      dockerfile: ../despliegue/Dockerfile.gateway
+      context: ..
+      dockerfile: despliegue/Dockerfile.gateway
     ports:
       - "${API_GATEWAY_PORT}:8080"
     depends_on:
@@ -16,50 +16,62 @@ services:
     networks:
       - ${NETWORK_NAME}
     environment:
-      - SPRING_PROFILES_ACTIVE=prod
+      SERVER_PORT: ${API_GATEWAY_PORT}
+      URL_MS_SOLICITUDES: ${URL_MS_SOLICITUDES}
+      URL_MS_LOGISTICA: ${URL_MS_LOGISTICA}
+      URL_KEYCLOAK: ${URL_KEYCLOAK}
+      KEYCLOAK_ISSUER_URI: "${URL_KEYCLOAK}/realms/bda-realm"
 
   # =====================================================
   # MICROSERVICIO: SOLICITUDES
   # =====================================================
   ms-solicitudes:
-    container_name: ${MS_SOLICITUDES_NAME}
     build:
-      context: ../ms-solicitudes
-      dockerfile: ../despliegue/Dockerfile.ms-solicitudes
+      context: ..
+      dockerfile: despliegue/Dockerfile.ms-solicitudes
+    container_name: ${MS_SOLICITUDES_NAME}
     ports:
       - "${MS_SOLICITUDES_PORT}:8083"
     environment:
-      - SERVER_PORT=${MS_SOLICITUDES_PORT}
-      - SPRING_DATASOURCE_URL=${MS_SOLICITUDES_DB_URL}
-      - SPRING_DATASOURCE_USERNAME=${MS_SOLICITUDES_DB_USER}
-      - SPRING_DATASOURCE_PASSWORD=${MS_SOLICITUDES_DB_PASSWORD}
-      - JPA_DDL_AUTO=${JPA_DDL_AUTO}
-      - JPA_SHOW_SQL=${JPA_SHOW_SQL}
-      - JPA_FORMAT_SQL=${JPA_FORMAT_SQL}
-      - KEYCLOAK_ISSUER_URI=${MS_SOLICITUDES_KEYCLOAK_ISSUER_URI}
-      - KEYCLOAK_TOKEN_URL=${MS_SOLICITUDES_KEYCLOAK_TOKEN_URL}
-      - KEYCLOAK_CLIENT_ID=${MS_SOLICITUDES_KEYCLOAK_CLIENT_ID}
-      - KEYCLOAK_CLIENT_SECRET=${MS_SOLICITUDES_KEYCLOAK_CLIENT_SECRET}
-      - API_LOGISTICA_BASE_URL=${API_LOGISTICA_BASE_URL}
+      SERVER_PORT: ${MS_SOLICITUDES_PORT}
+      SPRING_DATASOURCE_URL: "jdbc:mysql://${MS_SOLICITUDES_DB_CONTAINER}:3306/${MS_SOLICITUDES_DB_NAME}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      JPA_DDL_AUTO: ${JPA_DDL_AUTO}
+      JPA_SHOW_SQL: ${JPA_SHOW_SQL}
+      JPA_FORMAT_SQL: ${JPA_FORMAT_SQL}
+      # Keycloak vía gateway
+      KEYCLOAK_ISSUER_URI: "${URL_KEYCLOAK}/realms/bda-realm"
+      KEYCLOAK_TOKEN_URL: "http://${API_GATEWAY_NAME}:${API_GATEWAY_PORT}/auth/realms/bda-realm/protocol/openid-connect/token"
+      KEYCLOAK_CLIENT_ID: ms-solicitudes
+      KEYCLOAK_CLIENT_SECRET: ms-solicitudes-secret
+      API_LOGISTICA_BASE_URL: "http://${API_GATEWAY_NAME}:${API_GATEWAY_PORT}/api/logistica"
     depends_on:
-      - solicitudesdb
-      - keycloak
+      solicitudesdb:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
     networks:
       - ${NETWORK_NAME}
 
+
   solicitudesdb:
-    container_name: ${MS_SOLICITUDES_DB_CONTAINER}
     image: mysql:8.0
+    container_name: ${MS_SOLICITUDES_DB_CONTAINER}
     restart: always
     environment:
       - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
       - MYSQL_DATABASE=${MS_SOLICITUDES_DB_NAME}
-      - MYSQL_USER=${MS_SOLICITUDES_DB_USER}
-      - MYSQL_PASSWORD=${MS_SOLICITUDES_DB_PASSWORD}
+      # No MYSQL_USER / MYSQL_PASSWORD si usas root
+    volumes:
+      - solicitudesdb_data:/var/lib/mysql
     ports:
       - "${MS_SOLICITUDES_DB_PORT}:3306"
-    volumes:
-      - ./mysql/solicitudes-init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+        test: [ "CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD}" ]
+        interval: 5s
+        timeout: 3s
+        retries: 20
     networks:
       - ${NETWORK_NAME}
 
@@ -69,22 +81,23 @@ services:
   ms-logistica:
     container_name: ${MS_LOGISTICA_NAME}
     build:
-      context: ../ms-logistica
-      dockerfile: ../despliegue/Dockerfile.ms-logistica
+      context: ..
+      dockerfile: despliegue/Dockerfile.ms-logistica
     ports:
       - "${MS_LOGISTICA_PORT}:8084"
     environment:
-      - SERVER_PORT=${MS_LOGISTICA_PORT}
-      - SPRING_DATASOURCE_URL=${MS_LOGISTICA_DB_URL}
-      - SPRING_DATASOURCE_USERNAME=${MS_LOGISTICA_DB_USER}
-      - SPRING_DATASOURCE_PASSWORD=${MS_LOGISTICA_DB_PASSWORD}
-      - JPA_DDL_AUTO=${JPA_DDL_AUTO}
-      - JPA_SHOW_SQL=${JPA_SHOW_SQL}
-      - JPA_FORMAT_SQL=${JPA_FORMAT_SQL}
-      - KEYCLOAK_ISSUER_URI=${MS_LOGISTICA_KEYCLOAK_ISSUER_URI}
-      - KEYCLOAK_TOKEN_URL=${MS_LOGISTICA_KEYCLOAK_TOKEN_URL}
-      - KEYCLOAK_CLIENT_ID=${MS_LOGISTICA_KEYCLOAK_CLIENT_ID}
-      - KEYCLOAK_CLIENT_SECRET=${MS_LOGISTICA_KEYCLOAK_CLIENT_SECRET}
+      SERVER_PORT: ${MS_LOGISTICA_PORT}
+      SPRING_DATASOURCE_URL: "jdbc:mysql://${MS_LOGISTICA_DB_CONTAINER}:3306/${MS_LOGISTICA_DB_NAME}?useSSL=false&allowPublicKeyRetrieval=true"
+      SPRING_DATASOURCE_USERNAME: ${MS_LOGISTICA_DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${MS_LOGISTICA_DB_PASSWORD}
+      JPA_DDL_AUTO: ${JPA_DDL_AUTO}
+      JPA_SHOW_SQL: ${JPA_SHOW_SQL}
+      JPA_FORMAT_SQL: ${JPA_FORMAT_SQL}
+      # Keycloak vía gateway
+      KEYCLOAK_ISSUER_URI: "${URL_KEYCLOAK}/realms/bda-realm"
+      KEYCLOAK_TOKEN_URL: "http://${API_GATEWAY_NAME}:${API_GATEWAY_PORT}/auth/realms/bda-realm/protocol/openid-connect/token"
+      KEYCLOAK_CLIENT_ID: ms-logistica
+      KEYCLOAK_CLIENT_SECRET: ms-logistica-secret
     depends_on:
       - logisticadb
       - keycloak
@@ -103,7 +116,13 @@ services:
     ports:
       - "${MS_LOGISTICA_DB_PORT}:3306"
     volumes:
+      - logisticadb_data:/var/lib/mysql
       - ./mysql/logistica-init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MS_LOGISTICA_DB_PASSWORD}" ]
+      interval: 5s
+      timeout: 3s
+      retries: 20
     networks:
       - ${NETWORK_NAME}
 
@@ -114,31 +133,43 @@ services:
     container_name: ${KEYCLOAK_CONTAINER}
     image: quay.io/keycloak/keycloak:24.0.1
     command: start-dev --import-realm
+    healthcheck:
+      test: [ "CMD-SHELL", "curl -fsS http://localhost:8080/health/ready || exit 1" ]
+      interval: 5s
+      timeout: 3s
+      retries: 60
+    volumes:
+      - ./keycloak:/opt/keycloak/data/import:ro
     ports:
       - "${KEYCLOAK_PORT}:8080"
     environment:
-      - KEYCLOAK_ADMIN=${KEYCLOAK_ADMIN}
-      - KEYCLOAK_ADMIN_PASSWORD=${KEYCLOAK_ADMIN_PASSWORD}
-      - KC_DB=mysql
-      - KC_DB_URL=jdbc:mysql://${KEYCLOAK_DB_CONTAINER}:3306/${KEYCLOAK_DB_NAME}
-      - KC_DB_USERNAME=${KEYCLOAK_DB_USER}
-      - KC_DB_PASSWORD=${KEYCLOAK_DB_PASSWORD}
-    volumes:
-      - ../keycloak/bda-realm.json:/opt/keycloak/data/import/bda-realm.json
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+      KC_DB: mysql
+      KC_DB_URL: jdbc:mysql://keycloakdb:3306/keycloak?useSSL=false&allowPublicKeyRetrieval=true
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: keycloakpw
     depends_on:
-      - keycloakdb
+      keycloakdb:
+          condition: service_healthy
     networks:
       - ${NETWORK_NAME}
 
   keycloakdb:
     container_name: ${KEYCLOAK_DB_CONTAINER}
     image: mysql:8.0
-    restart: always
     environment:
-      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
-      - MYSQL_DATABASE=${KEYCLOAK_DB_NAME}
-      - MYSQL_USER=${KEYCLOAK_DB_USER}
-      - MYSQL_PASSWORD=${KEYCLOAK_DB_PASSWORD}
+      MYSQL_DATABASE: keycloak
+      MYSQL_USER: keycloak         # <- usuario NO root
+      MYSQL_PASSWORD: keycloakpw
+      MYSQL_ROOT_PASSWORD: rootpw  # <- root se define con esta var
+    volumes:
+      - keycloakdb_data:/var/lib/mysql
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost", "-pkeycloakpw" ]
+      interval: 5s
+      timeout: 3s
+      retries: 20
     ports:
       - "${KEYCLOAK_DB_PORT}:3306"
     networks:
@@ -150,3 +181,11 @@ services:
 networks:
   contenedores-net:
     driver: bridge
+
+# =====================================================
+# VOLUMENES
+# =====================================================
+volumes:
+  keycloakdb_data:
+  solicitudesdb_data:
+  logisticadb_data:
