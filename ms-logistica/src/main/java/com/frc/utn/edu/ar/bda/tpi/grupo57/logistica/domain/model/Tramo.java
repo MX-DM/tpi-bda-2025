@@ -69,4 +69,5 @@ public class Tramo {
 
     @OneToMany(mappedBy = "tramo", cascade = CascadeType.ALL)
     private List<HistorialEstadoTramo> historialEstados = new ArrayList<>();
+
 }
