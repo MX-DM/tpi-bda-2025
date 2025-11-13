@@ -2,7 +2,7 @@ package com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.service;
 
 import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.dto.GenerateRouteRequest;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.model.*;
-import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.service.helper.CamionAverages;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.service.helper.DatosCamionCalculo;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.service.helper.RouteMetrics;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.repository.*;
 import org.springframework.beans.factory.annotation.Value;
@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.*;
 
 @Service
@@ -19,7 +20,7 @@ public class RoutePlannerService {
     private final UbicacionRepository ubicacionRepo;
     private final GoogleMapsService googleMapsService;
     private final TruckSelectorService truckSelectorService;
-    private final CostEstimatorService costEstimatorService;
+    private final CostCalculatorService costCalculatorService;
     private final TarifaRepository tarifaRepository;
     private final RutaRepository rutaRepository;
     private final TramoRepository tramoRepository;
@@ -37,7 +38,7 @@ public class RoutePlannerService {
     public RoutePlannerService(UbicacionRepository ubicacionRepo,
                                GoogleMapsService googleMapsService,
                                TruckSelectorService truckSelectorService,
-                               CostEstimatorService costEstimatorService,
+                               CostCalculatorService costCalculatorService,
                                TarifaRepository tarifaRepository,
                                RutaRepository rutaRepository,
                                TramoRepository tramoRepository,
@@ -45,7 +46,7 @@ public class RoutePlannerService {
         this.ubicacionRepo = ubicacionRepo;
         this.googleMapsService = googleMapsService;
         this.truckSelectorService = truckSelectorService;
-        this.costEstimatorService = costEstimatorService;
+        this.costCalculatorService = costCalculatorService;
         this.tarifaRepository = tarifaRepository;
         this.rutaRepository = rutaRepository;
         this.tramoRepository = tramoRepository;
@@ -69,7 +70,8 @@ public class RoutePlannerService {
                 Optional.ofNullable(req.pesoKg).orElse(0.0),
                 Optional.ofNullable(req.volumenM3).orElse(0.0)
         );
-        CamionAverages avg = truckSelectorService.calcularPromedioCamiones(camionesElegibles);
+
+
 
         // distancia total con Google Distance Matrix
         RouteMetrics totalMetrics = googleMapsService.obtenerMetricas(
@@ -82,14 +84,22 @@ public class RoutePlannerService {
         ruta.setDistanciaTotalKm(totalMetrics.distanciaKm());
         ruta = rutaRepository.save(ruta);
 
+
+        // Comenzar a generar los tramos
+
         List<Tramo> tramosGenerados = new ArrayList<>();
 
+        // Fecha de inicio estimada inicial
+        LocalDateTime fechaInicioEstimada = LocalDateTime.now();
+
+        // Origen - Destino directo
         if (totalMetrics.distanciaKm() <= maxDistanciaSinParadaKm) {
-            Tramo tramo = crearTramo(origen, destino, totalMetrics);
+            Tramo tramo = crearTramo(origen, destino, totalMetrics, fechaInicioEstimada);
             tramo.setRuta(ruta);
             tramoRepository.save(tramo);
             tramosGenerados.add(tramo);
         } else {
+            // Paso por depositos
             Ubicacion puntoActual = origen;
             int iter = 0;
             while (true) {
@@ -100,19 +110,22 @@ public class RoutePlannerService {
                         puntoActual.getLatitud(), puntoActual.getLongitud(),
                         destino.getLatitud(), destino.getLongitud()
                 );
+
                 if (segMetrics.distanciaKm() <= maxDistanciaSinParadaKm) {
-                    Tramo tramo = crearTramo(puntoActual, destino, segMetrics);
+                    Tramo tramo = crearTramo(puntoActual, destino, segMetrics, fechaInicioEstimada);
                     tramo.setRuta(ruta);
                     tramoRepository.save(tramo);
                     tramosGenerados.add(tramo);
                     break;
                 }
-                // Caso donde se crean tramos intermedios. Obtener depositos cercanos y elegir el más conveniente
+
+                // Buscar depósitos cercanos
                 List<Ubicacion> depositos = ubicacionRepo.findDepositosCercanos(
                         puntoActual.getLatitud(), puntoActual.getLongitud(),
                         busquedaDepositoRadioKm, maxDepositosConsiderados
                 );
 
+                // Si no hay deposito adecuado, se crea un waypoint para seguir avanzando hasta que haya un deposito adecuado
                 Ubicacion elegido = seleccionarDepositoMasAdecuado(depositos, puntoActual, destino);
                 if (elegido == null) {
                     Ubicacion waypoint = crearWaypointIntermedio(puntoActual, destino, maxDistanciaSinParadaKm);
@@ -125,20 +138,29 @@ public class RoutePlannerService {
                         elegido.getLatitud(), elegido.getLongitud()
                 );
 
-                Tramo tramo = crearTramo(puntoActual, elegido, tramoMetrics);
+                Tramo tramo = crearTramo(puntoActual, elegido, tramoMetrics, fechaInicioEstimada);
                 tramo.setRuta(ruta);
                 tramoRepository.save(tramo);
                 tramosGenerados.add(tramo);
+
+                // Actualizar inicio del siguiente tramo
+                fechaInicioEstimada = tramo.getFechaHoraFinEstimada();
 
                 puntoActual = elegido;
             }
         }
 
+
+        // Calculos de costos y tiempos estimados
+
         int tiempoTotalMin = 0;
         BigDecimal costoTotal = BigDecimal.ZERO;
+
+        DatosCamionCalculo avg = truckSelectorService.calcularPromedioCamiones(camionesElegibles);
+
         for (Tramo t : tramosGenerados) {
-            int estadia = t.getEstadiaDias() != null ? t.getEstadiaDias() : 0;
-            BigDecimal costo = costEstimatorService.estimarCostoTramo(
+
+            BigDecimal costo = costCalculatorService.calcularCostoTramo(
                     t,
                     Optional.ofNullable(req.pesoKg).orElse(0.0),
                     Optional.ofNullable(req.volumenM3).orElse(0.0),
@@ -147,6 +169,8 @@ public class RoutePlannerService {
             );
             t.setCostoEstimado(costo);
             tramoRepository.save(t);
+
+            int estadia = t.getEstadiaDias() != null ? t.getEstadiaDias() : 0;
 
             tiempoTotalMin += Optional.ofNullable(t.getTiempoEstimadoMinutos()).orElse(0) + (estadia * 12 * 60);
             costoTotal = costoTotal.add(costo);
@@ -157,10 +181,13 @@ public class RoutePlannerService {
         ruta.setTiempoEstimadoTotalMinutos(tiempoTotalMin);
         ruta.setCostoEstimadoTotal(costoTotal);
         ruta.setCantidadTramos(tramosGenerados.size());
+        ruta.setPesoContenedorKg(req.pesoKg);
+        ruta.setVolumenContenedorM3(req.volumenM3);
         rutaRepository.save(ruta);
 
         return ruta;
     }
+
 
     @Transactional(readOnly = true)
     public Ruta obtenerRutaPorId(Long id) {
@@ -171,14 +198,21 @@ public class RoutePlannerService {
 
     // -------------------------------------------------------------------------
 
-    private Tramo crearTramo(Ubicacion origen, Ubicacion destino, RouteMetrics metrics) {
+    private Tramo crearTramo(Ubicacion origen, Ubicacion destino, RouteMetrics metrics, LocalDateTime fechaInicioEstimada) {
         Tramo tramo = new Tramo();
         tramo.setOrigen(origen);
         tramo.setDestino(destino);
         tramo.setDistanciaKm(metrics.distanciaKm());
         tramo.setTiempoEstimadoMinutos((int) metrics.duracionMinutos());
+        tramo.setFechaHoraInicioEstimada(fechaInicioEstimada);
         tramo.setEstadiaDias(destino.getTipoUbicacion() == TipoUbicacion.DEPOSITO ? 1 : 0);
         tramo.setEstado(EstadoTramo.SIN_ASIGNAR);
+
+        // Calcular fecha fin estimada
+        LocalDateTime fechaFinEstimada = fechaInicioEstimada
+                .plusMinutes(tramo.getTiempoEstimadoMinutos())
+                .plusDays(tramo.getEstadiaDias() != null ? tramo.getEstadiaDias() : 0);
+        tramo.setFechaHoraFinEstimada(fechaFinEstimada);
 
         boolean origenDeposito = origen.getTipoUbicacion() == TipoUbicacion.DEPOSITO;
         boolean destinoDeposito = destino.getTipoUbicacion() == TipoUbicacion.DEPOSITO;
@@ -194,6 +228,7 @@ public class RoutePlannerService {
 
         return tramo;
     }
+
 
     private Ubicacion seleccionarDepositoMasAdecuado(List<Ubicacion> depositos, Ubicacion desde, Ubicacion destino) {
         if (depositos == null || depositos.isEmpty()) return null;

@@ -1,5 +1,6 @@
 package com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.service;
 
+import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.dto.EntregaDTO;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.model.*;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.repository.*;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.client.SolicitudesApiClient;
@@ -7,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.NoSuchElementException;
 
@@ -18,6 +20,7 @@ public class ViajeService {
     private final CamionRepository camionRepository;
     private final HistorialEstadoTramoRepository historialRepository;
     private final SolicitudesApiClient solicitudesApiClient;
+    private final EntregaService entregaService;
 
     @Transactional
     public Tramo iniciarViaje(Long tramoId) {
@@ -57,7 +60,6 @@ public class ViajeService {
         Tramo tramo = tramoRepository.findById(tramoId)
                 .orElseThrow(() -> new NoSuchElementException("Tramo no encontrado"));
 
-        // Cerrar historial actual (estado EN_CURSO)
         cerrarHistorialActual(tramo);
 
         tramo.setEstado(EstadoTramo.FINALIZADO);
@@ -66,22 +68,27 @@ public class ViajeService {
 
         registrarNuevoHistorial(tramo, EstadoTramo.FINALIZADO, "Viaje finalizado por transportista.");
 
-        // marcar camión disponible
         if (tramo.getCamion() != null) {
             tramo.getCamion().setDisponible(true);
             camionRepository.save(tramo.getCamion());
         }
 
-        boolean esUltimoTramo = tramo.getRuta().getTramos().stream()
+        Ruta ruta = tramo.getRuta();
+        boolean esUltimoTramo = ruta.getTramos().stream()
                 .allMatch(t -> t.getEstado() == EstadoTramo.FINALIZADO);
 
-        if (esUltimoTramo)
-            solicitudesApiClient.notificarSolicitudEntregada(tramo.getRuta().getId());
-        else
-            solicitudesApiClient.notificarContenedorEnDeposito(tramo.getRuta().getId());
+        // Proceso de notificacion final de la ruta. Importante!!
+        if (esUltimoTramo) {
+            EntregaDTO entrega = entregaService.generarEntregaDTO(ruta);
+            solicitudesApiClient.notificarSolicitudEntregada(entrega);
+        } else {
+        // Notificacion de fin de tramo
+            solicitudesApiClient.notificarContenedorEnDeposito(ruta.getId());
+        }
 
         return tramo;
     }
+
 
     // ----------------------------------------------------------------------
 
@@ -103,5 +110,7 @@ public class ViajeService {
                     }
                 });
     }
+
+
 }
 

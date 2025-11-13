@@ -1,17 +1,17 @@
 package com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.service;
 
 import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.model.*;
-import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.service.CostEstimatorService;
-import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.service.helper.CamionAverages;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.service.CostCalculatorService;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.service.helper.DatosCamionCalculo;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class CostEstimatorServiceTest {
+class CostCalculatorServiceTest {
 
-    private final CostEstimatorService service = new CostEstimatorService();
+    private final CostCalculatorService service = new CostCalculatorService();
 
     @Test
     void testEstimarCostoTramo() {
@@ -23,7 +23,7 @@ class CostEstimatorServiceTest {
         tarifa.setPrecioPorTramo(50.0);
 
         // --- Camión promedio ---
-        CamionAverages avg = new CamionAverages(0.3, 2.0);
+        DatosCamionCalculo avg = new DatosCamionCalculo(0.3, 2.0);
 
         // --- Ubicaciones ---
         Ubicacion origen = new Ubicacion();
@@ -42,7 +42,7 @@ class CostEstimatorServiceTest {
         tramo.setTiempoEstimadoMinutos(600);
 
         // --- Cálculo ---
-        BigDecimal costo = service.estimarCostoTramo(tramo, 1000.0, 10.0, avg, tarifa);
+        BigDecimal costo = service.calcularCostoTramo(tramo, 1000.0, 10.0, avg, tarifa);
 
         // --- Verificación ---
         assertTrue(costo.compareTo(BigDecimal.ZERO) > 0, "El costo total debe ser positivo");

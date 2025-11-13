@@ -36,5 +36,10 @@ public class Ruta {
     @Column(name="costo_estimado_total")
     private BigDecimal costoEstimadoTotal;
 
+    @Column(name="peso_contenedor_kg")
+    private Double pesoContenedorKg;
+
+    @Column(name="volumen_contenedor_m3")
+    private Double volumenContenedorM3;
 }
 

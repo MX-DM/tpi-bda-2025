@@ -4,20 +4,19 @@ package com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.service;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.model.Tarifa;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.model.TipoUbicacion;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.model.Tramo;
-import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.service.helper.CamionAverages;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.service.helper.DatosCamionCalculo;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.List;
 
 @Service
-public class CostEstimatorService {
+public class CostCalculatorService {
 
-    public BigDecimal estimarCostoTramo(Tramo tramo,
+    public BigDecimal calcularCostoTramo(Tramo tramo,
                                         double pesoKg,
                                         double volumenM3,
-                                        CamionAverages truckAvg,
+                                        DatosCamionCalculo camion,
                                         Tarifa tarifa) {
 
         double distanciaKm = tramo.getDistanciaKm();
@@ -35,10 +34,10 @@ public class CostEstimatorService {
         BigDecimal costoPorDist = costoKmContenedor.multiply(dist);
 
         // costo base del camión
-        BigDecimal costoBaseKm = BigDecimal.valueOf(truckAvg.getAvgCostoBaseKm()).multiply(dist);
+        BigDecimal costoBaseKm = BigDecimal.valueOf(camion.costoBaseKm()).multiply(dist);
 
         // combustible
-        BigDecimal costoCombustible = BigDecimal.valueOf(truckAvg.getAvgConsumoLxKm())
+        BigDecimal costoCombustible = BigDecimal.valueOf(camion.consumoLxKm())
                 .multiply(dist)
                 .multiply(BigDecimal.valueOf(tarifa.getPrecioCombustibleLitro()));
 
@@ -47,7 +46,7 @@ public class CostEstimatorService {
                 BigDecimal.valueOf(tarifa.getPrecioPorTramo()) :
                 BigDecimal.ZERO;
 
-        // 💰 Costo de estadía — depende del depósito destino
+        //  Costo de estadía — depende del depósito destino
         BigDecimal costoEstadia = BigDecimal.ZERO;
         if (tramo.getDestino().getTipoUbicacion() == TipoUbicacion.DEPOSITO
                 && tramo.getDestino().getCostoEstadiaDia() != null) {
@@ -61,19 +60,6 @@ public class CostEstimatorService {
                 .add(precioPorTramo)
                 .add(costoEstadia)
                 .setScale(2, RoundingMode.HALF_UP);
-    }
-
-    public BigDecimal estimarCostoRuta(List<Tramo> tramos,
-                                       double pesoKg, double volumenM3,
-                                       CamionAverages truckAvg, Tarifa tarifa) {
-
-        BigDecimal suma = BigDecimal.ZERO;
-        for (Tramo t : tramos) {
-            int estadia = t.getEstadiaDias() != null ? t.getEstadiaDias() : 0;
-            BigDecimal costo = estimarCostoTramo(t, pesoKg, volumenM3, truckAvg, tarifa);
-            suma = suma.add(costo);
-        }
-        return suma.setScale(2, RoundingMode.HALF_UP);
     }
 }
 

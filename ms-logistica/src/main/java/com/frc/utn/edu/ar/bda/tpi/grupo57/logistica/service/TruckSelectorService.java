@@ -3,7 +3,7 @@ package com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.service;
 // TruckSelectorService.java
 import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.model.Camion;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.repository.CamionRepository;
-import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.service.helper.CamionAverages;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.service.helper.DatosCamionCalculo;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -22,7 +22,7 @@ public class TruckSelectorService {
         return camionRepository.findByDisponibleTrueAndCapacidadPesoKgGreaterThanEqualAndCapacidadVolumenM3GreaterThanEqual(pesoKg, volumenM3);
     }
 
-    public CamionAverages calcularPromedioCamiones(List<Camion> camiones) {
+    public DatosCamionCalculo calcularPromedioCamiones(List<Camion> camiones) {
         if (camiones == null || camiones.isEmpty()) {
             throw new IllegalStateException("No hay camiones elegibles disponibles");
         }
@@ -35,7 +35,7 @@ public class TruckSelectorService {
                 .mapToDouble(c -> c.getCostoBaseKm() != null ? c.getCostoBaseKm() : 0.0)
                 .average();
 
-        return new CamionAverages(avgConsumo.orElse(0.0), avgCostoBase.orElse(0.0));
+        return new DatosCamionCalculo(avgConsumo.orElse(0.0), avgCostoBase.orElse(0.0));
     }
 }
 

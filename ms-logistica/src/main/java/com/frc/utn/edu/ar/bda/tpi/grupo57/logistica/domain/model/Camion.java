@@ -32,7 +32,6 @@ public class Camion {
     @Column(nullable = false)
     private Double consumoPromedioLxKm;
 
-    // Relaciones
     @OneToMany(mappedBy = "camion")
     private List<Tramo> tramos = new ArrayList<>();
 

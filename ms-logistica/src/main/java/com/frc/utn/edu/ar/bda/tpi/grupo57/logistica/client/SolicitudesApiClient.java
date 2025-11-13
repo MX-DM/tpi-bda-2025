@@ -1,5 +1,6 @@
 package com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.client;
 
+import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.dto.EntregaDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
@@ -36,8 +37,8 @@ public class SolicitudesApiClient {
         post("/contenedor-en-deposito/" + rutaId);
     }
 
-    public void notificarSolicitudEntregada(Long rutaId) {
-        post("/entregada/" + rutaId);
+    public void notificarSolicitudEntregada(EntregaDTO entrega) {
+        post("/entregada/" + entrega);
     }
 
     public void notificarSolicitudEnTransito(Long rutaId) {

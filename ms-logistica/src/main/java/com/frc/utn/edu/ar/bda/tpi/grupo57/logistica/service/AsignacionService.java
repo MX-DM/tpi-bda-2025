@@ -44,7 +44,7 @@ public class AsignacionService {
         HistorialEstadoTramo h = new HistorialEstadoTramo();
         h.setTramo(tramo);
         h.setEstado(EstadoTramo.PENDIENTE);
-        h.setFechaCambio(LocalDateTime.now());
+        h.setFechaHoraInicio(LocalDateTime.now());
         h.setObservacion("Asignación inicial del tramo.");
         historialRepository.save(h);
 
