@@ -1,8 +1,8 @@
 package com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.services;
 
 
-import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.dto.ContenedorDetalleDTO;
-import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.dto.HistorialEstadoDTO;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.client.LogisticaApiClient;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.dto.*;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.model.*;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.exception.CambioDeEstadoInvalidoException;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.exception.NoAplicaException;
@@ -15,8 +15,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 @Service
 @Transactional
@@ -27,6 +29,8 @@ public class ContenedorService {
     private final HistorialEstadoContenedorRepository historialRepository;
     private final EstadoContenedorService estadoContenedorService;
     private final SolicitudRepository  solicitudRepository;
+    private final LogisticaApiClient logisticaApiClient;
+
     public Contenedor obtenerOCrear(Contenedor contenedor) {
         if (contenedor.getContenedorId() == null) {
             return crearContenedor(contenedor);
@@ -89,8 +93,12 @@ public class ContenedorService {
         Contenedor contenedor = contenedorRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Contenedor no encontrado"));
 
+        return convertirEnContenedorConHistorial(contenedor);
+    }
+
+    private ContenedorDetalleDTO convertirEnContenedorConHistorial(Contenedor contenedor) {
         List<HistorialEstadoContenedor> historiales = historialRepository
-                .findByContenedorContenedorIdOrderByFechaInicioAsc(id);
+                .findByContenedorContenedorIdOrderByFechaInicioAsc(contenedor.getContenedorId());
 
         ContenedorDetalleDTO dto = new ContenedorDetalleDTO();
         dto.setId(contenedor.getContenedorId());
@@ -147,5 +155,60 @@ public class ContenedorService {
 
         return ultimo;
     }
+
+    public List<ContenedorPendienteDTO> obtenerContenedoresPendientesDeEntrega(ContenedorPendienteFiltroDTO f) {
+        // 1) Traigo todo y me quedo con “pendientes”
+        List<Contenedor> all = contenedorRepository.findAll();
+
+        Set<String> defaultPendientes = Set.of(
+                EstadoContenedor.EnEspera,
+                EstadoContenedor.EnDeposito,
+                EstadoContenedor.EnTransito
+        );
+        Set<String> estadosPermitidos = (f.getEstados() == null || f.getEstados().isEmpty())
+                ? defaultPendientes
+                : f.getEstados();
+
+        List<ContenedorPendienteDTO> out = new ArrayList<>();
+
+        for (Contenedor contenedor : all) {
+            // Filtro pendientes
+            String estado = contenedor.getEstadoContenedor().getNombre();
+            if (!estadosPermitidos.contains(estado)) continue;
+
+            Solicitud s = solicitudRepository.findByContenedorContenedorId(contenedor.getContenedorId());
+            if (s == null) continue;
+
+            // Filtro cliente
+            if(f.getClienteId() != null){
+                if(!s.getCliente().getClienteId().equals(f.getClienteId())) continue;
+            }
+
+            // Filtro peso
+            if(contenedor.getPesoKg() > f.getPesoMax() || contenedor.getPesoKg() < f.getPesoMin()) continue;
+
+            // Filtro volumen
+            if(contenedor.getVolumenM3() > f.getVolumenMax() || contenedor.getVolumenM3() < f.getVolumenMin()) continue;
+
+            ContenedorPendienteDTO contenedorPendiente = new ContenedorPendienteDTO();
+            contenedorPendiente.setDetalle(convertirEnContenedorConHistorial(contenedor));
+            ClienteDTO cliente = new ClienteDTO();
+            Cliente c = s.getCliente();
+            cliente.setClienteId(c.getClienteId());
+            cliente.setApellido(c.getApellido());
+            cliente.setNombre(c.getNombre());
+            cliente.setTelefono(c.getTelefono());
+            contenedorPendiente.setCliente(cliente);
+
+            // Buscar ubicacion del contenedor
+            UbicacionDTO ubicacion = logisticaApiClient.getUbicacionActualRuta(s.getRutaId());
+            contenedorPendiente.setActual(ubicacion);
+
+            out.add(contenedorPendiente);
+        }
+
+        return out;
+    }
+
 }
 

@@ -10,6 +10,7 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 public class EstadoContenedor {
+    public static String EnBorrador = "EnBorrador";
     public static String EnEspera = "EnEspera";
     public static String EnTransito = "EnTransito";
     public static String EnDeposito = "EnDeposito";
@@ -32,6 +33,10 @@ public class EstadoContenedor {
     }
 
     public boolean puedeAvanzarA(EstadoContenedor estadoContenedor) {
+        if(getNombre().equals(EnBorrador)) {
+            return estadoContenedor.getNombre().equals(EnEspera) || estadoContenedor.getNombre().equals(Cancelado);
+        }
+
         if(getNombre().equals(EnEspera)){
             return estadoContenedor.getNombre().equals(EnTransito) ||  estadoContenedor.getNombre().equals(Cancelado);
         }

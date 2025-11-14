@@ -40,7 +40,7 @@ public class SolicitudService {
         cliente = clienteService.obtenerOCrear(cliente);
 
         Contenedor contenedor = new Contenedor();
-        contenedor.setEstadoContenedor(estadoContenedorService.obtenerPorNombre(EstadoContenedor.EnEspera));
+        contenedor.setEstadoContenedor(estadoContenedorService.obtenerPorNombre(EstadoContenedor.EnBorrador));
         contenedor.setPesoKg(solicitudCreacion.getContenedor().getPesoKg());
         contenedor.setVolumenM3(solicitudCreacion.getContenedor().getVolumenM3());
         // Persistir contenedor (nunca existe previamente)
@@ -188,9 +188,12 @@ public class SolicitudService {
         solicitud.setFechaHoraInicio(LocalDateTime.now());
         solicitud.setFechaHoraFinEstimada(tiempoEstimadoAFechaHoraEstimada(creacionRutaDTO.getTiempoEstimado()));
 
-        solicitudRepository.save(solicitud);
+        EstadoContenedor estadoContenedor = estadoContenedorService.obtenerPorNombre(EstadoContenedor.EnEspera);
+        EstadoSolicitud estadoSolicitud = estadoSolicitudService.obtenerPorNombre(EstadoSolicitud.Programada);
 
-        return convertirSolicitudEnSolicitudDetalladaDTO(solicitud, ruta);
+        Solicitud solicitudActualizada = actualizarEstadoSolicitud(solicitud, estadoSolicitud, estadoContenedor);
+
+        return convertirSolicitudEnSolicitudDetalladaDTO(solicitudActualizada, ruta);
     }
 
     private SolicitudDetalladaDTO convertirSolicitudEnSolicitudDetalladaDTO(Solicitud solicitud, RutaDTO ruta) {
@@ -231,12 +234,12 @@ public class SolicitudService {
         EstadoSolicitud estadoSolicitud = estadoSolicitudService.obtenerPorNombre(EstadoSolicitud.EnTransito);
         EstadoContenedor estadoContenedor = estadoContenedorService.obtenerPorNombre(EstadoContenedor.EnTransito);
 
-        actualizarEstadoSolicitud(rutaId, estadoSolicitud, estadoContenedor);
-    }
-
-    private Solicitud actualizarEstadoSolicitud(Long rutaId, EstadoSolicitud estadoSolicitud, EstadoContenedor estadoContenedor) {
         Solicitud solicitud = obtenerSolicitudPorRutaId(rutaId);
 
+        actualizarEstadoSolicitud(solicitud, estadoSolicitud, estadoContenedor);
+    }
+
+    private Solicitud actualizarEstadoSolicitud(Solicitud solicitud, EstadoSolicitud estadoSolicitud, EstadoContenedor estadoContenedor) {
         if(!solicitud.getEstadoSolicitud().puedeAvanzarA(estadoSolicitud)) {
             // checkear si el cambio de estado es válido
             throw new CambioDeEstadoInvalidoException("El cambio de estado de la solicitud de '"+ solicitud.getEstadoSolicitud().getNombre() + "' a '" + estadoSolicitud.getNombre() + "' es inválido.");
@@ -260,8 +263,9 @@ public class SolicitudService {
     public void entregarSolicitud(Long rutaId) {
         EstadoSolicitud estadoSolicitud = estadoSolicitudService.obtenerPorNombre(EstadoSolicitud.Entregada);
         EstadoContenedor estadoContenedor = estadoContenedorService.obtenerPorNombre(EstadoContenedor.Entregado);
+        Solicitud solicitud = obtenerSolicitudPorRutaId(rutaId);
 
-        actualizarEstadoSolicitud(rutaId, estadoSolicitud, estadoContenedor);
+        actualizarEstadoSolicitud(solicitud, estadoSolicitud, estadoContenedor);
     }
 
     private Solicitud actualizarEstadoContenedor(Long rutaId, EstadoContenedor estadoContenedor) {
@@ -284,7 +288,9 @@ public class SolicitudService {
         EstadoSolicitud estadoSolicitud = estadoSolicitudService.obtenerPorNombre(EstadoSolicitud.Cancelada);
         EstadoContenedor estadoContenedor = estadoContenedorService.obtenerPorNombre(EstadoContenedor.Cancelado);
 
-        actualizarEstadoSolicitud(rutaId, estadoSolicitud, estadoContenedor);
+        Solicitud solicitud = obtenerSolicitudPorRutaId(rutaId);
+
+        actualizarEstadoSolicitud(solicitud, estadoSolicitud, estadoContenedor);
     }
 
     public boolean estaEnBorradorLaSolicitudDelContenedor(Long contenedorId){

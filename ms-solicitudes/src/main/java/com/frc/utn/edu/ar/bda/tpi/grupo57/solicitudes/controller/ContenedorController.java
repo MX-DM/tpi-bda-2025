@@ -1,6 +1,8 @@
 package com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.controller;
 
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.dto.ContenedorDetalleDTO;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.dto.ContenedorPendienteDTO;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.dto.ContenedorPendienteFiltroDTO;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.model.Contenedor;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.security.SecurityExpressions;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.services.ContenedorService;
@@ -8,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
+import java.util.Set;
 
 @RestController
 @RequestMapping("/contenedor")
@@ -21,8 +24,8 @@ public class ContenedorController {
 
     @PreAuthorize(SecurityExpressions.ADMIN_OR_OPERADOR)
     @GetMapping
-    public List<Contenedor> obtenerContenedores(){
-        return contenedorService.obtenerTodos();
+    public ResponseEntity<List<Contenedor>> obtenerContenedores(){
+        return ResponseEntity.ok(contenedorService.obtenerTodos());
     }
 
     @PreAuthorize(SecurityExpressions.OPERADOR_OR_OWNER_CONTENEDOR)
@@ -33,10 +36,29 @@ public class ContenedorController {
 
     @PreAuthorize(SecurityExpressions.OPERADOR_OR_OWNER_CONTENEDOR)
     @PutMapping("/{id}")
-    public Contenedor modificarContenedor(@RequestBody Contenedor contenedor,  @PathVariable Long id) {
-        // Agregar restricciones por estado, si se desea agregar esa funcionalidad:
-        // modificar datos hasta que se confirme.
-        return contenedorService.modificarContenedor(id, contenedor);
+    public ResponseEntity<Contenedor> modificarContenedor(@RequestBody Contenedor contenedor,  @PathVariable Long id) {
+        return ResponseEntity.ok(contenedorService.modificarContenedor(id, contenedor));
+    }
+
+    @PreAuthorize(SecurityExpressions.ADMIN_OR_OPERADOR)
+    @GetMapping("/pendientes")
+    public ResponseEntity<List<ContenedorPendienteDTO>> obtenerContenedoresPendientesDeEntrega(
+            @RequestParam(required = false) List<String> estados,
+            @RequestParam(required = false) Long clienteId,
+            @RequestParam(required = false) Double pesoMin,
+            @RequestParam(required = false) Double pesoMax,
+            @RequestParam(required = false) Double volumenMin,
+            @RequestParam(required = false) Double volumenMax
+    ) {
+        ContenedorPendienteFiltroDTO filtro = new ContenedorPendienteFiltroDTO();
+        filtro.setEstados(estados == null ? null : Set.copyOf(estados));
+        filtro.setClienteId(clienteId);
+        filtro.setPesoMin(pesoMin);
+        filtro.setPesoMax(pesoMax);
+        filtro.setVolumenMin(volumenMin);
+        filtro.setVolumenMax(volumenMax);
+        List<ContenedorPendienteDTO> contenedores = contenedorService.obtenerContenedoresPendientesDeEntrega(filtro);
+        return ResponseEntity.ok(contenedores);
     }
 
 }
