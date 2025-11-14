@@ -4,13 +4,16 @@ package com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.services;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.client.LogisticaApiClient;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.dto.*;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.model.*;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.exception.AccesoNoAutorizado;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.exception.CambioDeEstadoInvalidoException;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.exception.NoAplicaException;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.repository.ContenedorRepository;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.repository.HistorialEstadoContenedorRepository;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.repository.SolicitudRepository;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.security.ContenedorSecurity;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.AllArgsConstructor;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -185,10 +188,20 @@ public class ContenedorService {
             }
 
             // Filtro peso
-            if(contenedor.getPesoKg() > f.getPesoMax() || contenedor.getPesoKg() < f.getPesoMin()) continue;
+            if (f.getPesoMin() != null) {
+                if (contenedor.getPesoKg() < f.getPesoMin()) continue;
+            }
+            if (f.getPesoMax() != null) {
+                if (contenedor.getPesoKg() > f.getPesoMax()) continue;
+            }
 
             // Filtro volumen
-            if(contenedor.getVolumenM3() > f.getVolumenMax() || contenedor.getVolumenM3() < f.getVolumenMin()) continue;
+            if(f.getVolumenMax() != null) {
+                if(contenedor.getVolumenM3() > f.getVolumenMax()) continue;
+            }
+            if(f.getVolumenMin() != null) {
+                if(contenedor.getVolumenM3() < f.getVolumenMin()) continue;
+            }
 
             ContenedorPendienteDTO contenedorPendiente = new ContenedorPendienteDTO();
             contenedorPendiente.setDetalle(convertirEnContenedorConHistorial(contenedor));
@@ -208,6 +221,14 @@ public class ContenedorService {
         }
 
         return out;
+    }
+
+    public void isOwner(Long idContenedor, Authentication authentication) {
+        ContenedorSecurity security = new ContenedorSecurity(solicitudRepository);
+
+        if(!security.isOwner(idContenedor, authentication)){
+            throw new AccesoNoAutorizado("No autorizado a acceder a estos datos");
+        };
     }
 
 }

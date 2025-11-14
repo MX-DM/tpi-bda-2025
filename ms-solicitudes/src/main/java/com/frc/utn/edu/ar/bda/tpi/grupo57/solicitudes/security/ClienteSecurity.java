@@ -5,7 +5,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
 
-@Component("clienteSecurity")
 @RequiredArgsConstructor
 public class ClienteSecurity {
 

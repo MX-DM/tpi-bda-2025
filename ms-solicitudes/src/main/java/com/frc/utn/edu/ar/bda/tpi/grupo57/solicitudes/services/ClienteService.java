@@ -2,10 +2,13 @@ package com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.services;
 
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.dto.ClienteDTO;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.model.Cliente;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.exception.AccesoNoAutorizado;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.exception.NoAplicaException;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.repository.ClienteRepository;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.security.ClienteSecurity;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -69,5 +72,13 @@ public class ClienteService {
         clienteDTO.setApellido(cliente.getApellido());
         clienteDTO.setTelefono(cliente.getTelefono());
         return clienteDTO;
+    }
+
+    public void isOwner(Long idContenedor, Authentication authentication) {
+        ClienteSecurity security = new ClienteSecurity(clienteRepository);
+
+        if (!security.isOwner(idContenedor, authentication)){
+            throw new AccesoNoAutorizado("No tiene permitido acceder a estos datos");
+        }
     }
 }

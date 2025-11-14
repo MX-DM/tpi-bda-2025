@@ -3,11 +3,14 @@ package com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.services;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.client.LogisticaApiClient;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.dto.*;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.model.*;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.exception.AccesoNoAutorizado;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.exception.CambioDeEstadoInvalidoException;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.exception.NoAplicaException;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.repository.*;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.security.SolicitudSecurity;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,6 +31,7 @@ public class SolicitudService {
     private final EstadoSolicitudService estadoSolicitudService;
     private final EstadoContenedorService estadoContenedorService;
     private final LogisticaApiClient logisticaApiClient;
+    private final ClienteRepository clienteRepository;
 
     /**
      * Crea una nueva solicitud con estado inicial "EnBorrador".
@@ -309,5 +313,21 @@ public class SolicitudService {
             return false;
         }
         return solicitud.getEstadoSolicitud().getNombre().equals(EstadoSolicitud.EnBorrador);
+    }
+
+    public void puedeCrearSolicitud(SolicitudCreacionDTO solicitudCreacion, Authentication authentication) {
+        SolicitudSecurity security = new SolicitudSecurity(solicitudRepository, clienteRepository);
+
+        if(!security.puedeCrearSolicitud(solicitudCreacion, authentication)){
+            throw new AccesoNoAutorizado("No puede acceder a esos datos");
+        }
+    }
+
+    public void isOwner(Long solicitudId, Authentication authentication) {
+        SolicitudSecurity security = new SolicitudSecurity(solicitudRepository, clienteRepository);
+
+        if(!security.isOwner(solicitudId, authentication)){
+            throw new AccesoNoAutorizado("No puede acceder a esos datos");
+        }
     }
 }

@@ -7,17 +7,12 @@ import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.repository.ContenedorRepos
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.repository.SolicitudRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.stereotype.Component;
 
-import java.util.List;
 
-@Component("contenedorSecurity")
 @RequiredArgsConstructor
 public class ContenedorSecurity {
 
     private final SolicitudRepository solicitudRepository;
-    private final ClienteRepository clienteRepository;
 
     public boolean isOwner(Long contenedorId, Authentication authentication) {
         String keycloakId = SecurityUtils.extraerKeycloakId(authentication);

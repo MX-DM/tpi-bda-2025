@@ -2,6 +2,7 @@ package com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.controller;
 
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.dto.ClienteDTO;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.model.Cliente;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.security.ClienteSecurity;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.security.SecurityExpressions;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.services.ClienteService;
 import org.springframework.http.HttpStatus;
@@ -21,15 +22,16 @@ public class ClienteController {
         this.clienteService = clienteService;
     }
 
-    @PreAuthorize("hasAnyRole('OPERADOR','ADMIN')")
+    @PreAuthorize(SecurityExpressions.ADMIN_OR_OPERADOR)
     @GetMapping
     public List<ClienteDTO> listarClientes() {
         return clienteService.obtenerTodos();
     }
 
     @GetMapping("/cliente/{id}")
-    @PreAuthorize(SecurityExpressions.OPERADOR_OR_OWNER)
-    public ResponseEntity<ClienteDTO> obtenerClientePorId(@PathVariable Long id) {
+    @PreAuthorize(SecurityExpressions.CLIENTE_ONLY)
+    public ResponseEntity<ClienteDTO> obtenerClientePorId(@PathVariable Long id, Authentication authentication) {
+        clienteService.isOwner(id, authentication);
         return ResponseEntity.ok(clienteService.obtenerPorId(id));
     }
 
@@ -44,10 +46,11 @@ public class ClienteController {
         return ResponseEntity.status(HttpStatus.CREATED).body(dto);
     }
 
-    @PreAuthorize(SecurityExpressions.OPERADOR_OR_OWNER)
+    @PreAuthorize(SecurityExpressions.CLIENTE_ONLY)
     @PutMapping("/{id}")
-    public ClienteDTO modificarCliente(@RequestBody Cliente cliente, @PathVariable Long id) {
-        return clienteService.modificarCliente(cliente, id);
+    public ResponseEntity<ClienteDTO> modificarCliente(@RequestBody Cliente cliente, @PathVariable Long id, Authentication authentication) {
+        clienteService.isOwner(id ,authentication);
+        return ResponseEntity.ok(clienteService.modificarCliente(cliente, id));
     }
 
 }

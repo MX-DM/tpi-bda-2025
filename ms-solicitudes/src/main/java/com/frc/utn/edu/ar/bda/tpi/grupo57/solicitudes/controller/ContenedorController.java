@@ -4,10 +4,14 @@ import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.dto.ContenedorDetal
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.dto.ContenedorPendienteDTO;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.dto.ContenedorPendienteFiltroDTO;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.model.Contenedor;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.exception.AccesoNoAutorizado;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.repository.SolicitudRepository;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.security.SecurityExpressions;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.services.ClienteService;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.services.ContenedorService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Set;
@@ -17,9 +21,13 @@ import java.util.Set;
 public class ContenedorController {
 
     private final ContenedorService contenedorService;
+    private final SolicitudRepository solicitudRepository;
+    private final ClienteService clienteService;
 
-    public ContenedorController(ContenedorService contenedorService) {
+    public ContenedorController(ContenedorService contenedorService, SolicitudRepository solicitudRepository, ClienteService clienteService) {
         this.contenedorService = contenedorService;
+        this.solicitudRepository = solicitudRepository;
+        this.clienteService = clienteService;
     }
 
     @PreAuthorize(SecurityExpressions.ADMIN_OR_OPERADOR)
@@ -28,15 +36,17 @@ public class ContenedorController {
         return ResponseEntity.ok(contenedorService.obtenerTodos());
     }
 
-    @PreAuthorize(SecurityExpressions.OPERADOR_OR_OWNER_CONTENEDOR)
+    @PreAuthorize(SecurityExpressions.CLIENTE_ONLY)
     @GetMapping("/{id}")
-    public ResponseEntity<ContenedorDetalleDTO> obtenerContenedor(@PathVariable Long id) {
+    public ResponseEntity<ContenedorDetalleDTO> obtenerContenedor(@PathVariable Long id, Authentication authentication) {
+        contenedorService.isOwner(id, authentication);
         return ResponseEntity.ok(contenedorService.obtenerContenedorConHistorial(id));
     }
 
-    @PreAuthorize(SecurityExpressions.OPERADOR_OR_OWNER_CONTENEDOR)
+    @PreAuthorize(SecurityExpressions.CLIENTE_ONLY)
     @PutMapping("/{id}")
-    public ResponseEntity<Contenedor> modificarContenedor(@RequestBody Contenedor contenedor,  @PathVariable Long id) {
+    public ResponseEntity<Contenedor> modificarContenedor(@RequestBody Contenedor contenedor,  @PathVariable Long id, Authentication authentication) {
+        contenedorService.isOwner(id, authentication);
         return ResponseEntity.ok(contenedorService.modificarContenedor(id, contenedor));
     }
 
@@ -57,6 +67,7 @@ public class ContenedorController {
         filtro.setPesoMax(pesoMax);
         filtro.setVolumenMin(volumenMin);
         filtro.setVolumenMax(volumenMax);
+
         List<ContenedorPendienteDTO> contenedores = contenedorService.obtenerContenedoresPendientesDeEntrega(filtro);
         return ResponseEntity.ok(contenedores);
     }

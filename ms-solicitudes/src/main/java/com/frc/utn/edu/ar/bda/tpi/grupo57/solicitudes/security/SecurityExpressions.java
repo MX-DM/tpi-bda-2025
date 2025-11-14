@@ -6,11 +6,7 @@ public class SecurityExpressions {
     public static final String CLIENTE_ONLY = "hasRole('CLIENTE')";
 
     // --- OPERADOR ---
-    public static final String OPERADOR_OR_OWNER = "hasRole('OPERADOR') or @clienteSecurity.isOwner(#id, authentication)";
-    public static final String OPERADOR_OR_OWNER_CONTENEDOR = "hasRole('OPERADOR') or @contenedorSecurity.isOwner(#id, authentication)";
-    public static final String OPERADOR_OR_OWNER_SOLICITUD = "hasRole('OPERADOR') or @solicitudSecurity.isOwner(#id, authentication)";
-    public static final String CLIENTE_ONLY_NUEVA_SOLICITUD =
-            "hasRole('CLIENTE') and @solicitudSecurity.puedeCrearSolicitud(#solicitud, authentication)";
+    public static final String OPERADOR_OR_CLIENTE = "hasAnyRole('ADMIN','CLIENTE')";
 
     // --- ADMIN ---
     public static final String ADMIN_OR_OPERADOR = "hasAnyRole('ADMIN','OPERADOR')";

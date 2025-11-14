@@ -6,9 +6,7 @@ import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.repository.ClienteReposito
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.repository.SolicitudRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
-import org.springframework.stereotype.Component;
 
-@Component("solicitudSecurity")
 @RequiredArgsConstructor
 public class SolicitudSecurity {
 

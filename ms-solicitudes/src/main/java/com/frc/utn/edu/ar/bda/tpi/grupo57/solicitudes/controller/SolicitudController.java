@@ -9,6 +9,7 @@ import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.services.SolicitudService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -24,30 +25,34 @@ public class SolicitudController {
         this.solicitudService = solicitudService;
     }
 
-    @PreAuthorize(SecurityExpressions.OPERADOR_OR_OWNER)
+    @PreAuthorize(SecurityExpressions.CLIENTE_ONLY)
     @GetMapping("/cliente/{id}")
-    public ResponseEntity<List<SolicitudCreadaDTO>> getSolicitudesDeCliente(@PathVariable Long id) {
+    public ResponseEntity<List<SolicitudCreadaDTO>> getSolicitudesDeCliente(@PathVariable Long id, Authentication authentication) {
+        solicitudService.isOwner(id, authentication);
         List<SolicitudCreadaDTO> solicitudes = solicitudService.listarSolicitudes(Optional.of(id), Optional.empty());
         return ResponseEntity.ok(solicitudes);
     }
 
-    @PreAuthorize(SecurityExpressions.OPERADOR_OR_OWNER_SOLICITUD)
+    @PreAuthorize(SecurityExpressions.CLIENTE_ONLY)
     @PatchMapping("/{id}")
-    public ResponseEntity<SolicitudCreadaDTO> modificarSolicitudEnBorrador(@RequestBody SolicitudCreacionDTO solicitud, @PathVariable Long id) {
+    public ResponseEntity<SolicitudCreadaDTO> modificarSolicitudEnBorrador(@RequestBody SolicitudCreacionDTO solicitud, @PathVariable Long id, Authentication authentication) {
+        solicitudService.isOwner(id, authentication);
         SolicitudCreadaDTO dto = solicitudService.modificarSolicitudEnBorrador(solicitud, id);
         return ResponseEntity.ok(dto);
     }
 
-    @PreAuthorize(SecurityExpressions.CLIENTE_ONLY_NUEVA_SOLICITUD)
+    @PreAuthorize(SecurityExpressions.CLIENTE_ONLY)
     @PostMapping
-    public ResponseEntity<SolicitudCreadaDTO> crearSolicitud(@RequestBody SolicitudCreacionDTO solicitud) {
+    public ResponseEntity<SolicitudCreadaDTO> crearSolicitud(@RequestBody SolicitudCreacionDTO solicitud, Authentication authentication) {
+        solicitudService.puedeCrearSolicitud(solicitud, authentication);
         SolicitudCreadaDTO dto = solicitudService.crearSolicitud(solicitud);
         return ResponseEntity.status(HttpStatus.CREATED).body(dto);
     }
 
-    @PreAuthorize(SecurityExpressions.OPERADOR_OR_OWNER_SOLICITUD)
+    @PreAuthorize(SecurityExpressions.CLIENTE_ONLY)
     @PostMapping("/{id}/programar")
-    public ResponseEntity<SolicitudDetalladaDTO> programarSolicitud(@PathVariable Long id) {
+    public ResponseEntity<SolicitudDetalladaDTO> programarSolicitud(@PathVariable Long id, Authentication authentication) {
+        solicitudService.isOwner(id, authentication);
         SolicitudDetalladaDTO dto = solicitudService.programarSolicitud(id);
         return ResponseEntity.status(HttpStatus.OK).body(dto);
     }
@@ -74,9 +79,10 @@ public class SolicitudController {
         return ResponseEntity.status(HttpStatus.OK).build();
     }
 
-    @PreAuthorize(SecurityExpressions.OPERADOR_OR_OWNER_SOLICITUD)
+    @PreAuthorize(SecurityExpressions.CLIENTE_ONLY)
     @GetMapping("/{id}")
-    public ResponseEntity<SolicitudCreadaDTO> obtenerSolicitud(@PathVariable Long id) {
+    public ResponseEntity<SolicitudCreadaDTO> obtenerSolicitud(@PathVariable Long id, Authentication authentication) {
+        solicitudService.isOwner(id, authentication);
         return ResponseEntity.ok(solicitudService.obtenerSolicitudDetallada(id));
     }
 
