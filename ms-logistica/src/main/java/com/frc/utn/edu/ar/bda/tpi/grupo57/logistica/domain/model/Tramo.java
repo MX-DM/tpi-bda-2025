@@ -50,8 +50,8 @@ public class Tramo {
     @Column(name="distancia_km")
     private Double distanciaKm;
 
-    @Column(name="tiempo_estimado_minutos")
-    private Integer tiempoEstimadoMinutos;
+    @Column(name="tiempo_estimado_Seg")
+    private Integer tiempoEstimadoSeg;
 
     @Column(name="estadia_dias")
     private Integer estadiaDias;

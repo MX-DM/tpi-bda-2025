@@ -6,7 +6,7 @@ public record TramoDepositoDTO(
         Long id,
         String destinoNombre,
         Double distanciaKm,
-        Integer tiempoEstimadoMinutos,
+        Integer tiempoEstimadoSeg,
         BigDecimal costoEstimado,
         Long rutaId
 ) {}

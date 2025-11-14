@@ -55,9 +55,8 @@ public class GoogleMapsService {
             Map<String, Object> duration = (Map<String, Object>) firstElement.get("duration");
 
             double distanciaKm = ((Number) distance.get("value")).doubleValue() / 1000.0;
-            double duracionMin = ((Number) duration.get("value")).doubleValue() / 60.0;
-
-            return new RouteMetrics(distanciaKm, duracionMin);
+            Integer duracionSeg = ((Integer) duration.get("value"));
+            return new RouteMetrics(distanciaKm, duracionSeg);
 
         } catch (Exception e) {
             System.err.println("Error parseando respuesta de Google Distance Matrix: " + e.getMessage());

@@ -7,5 +7,5 @@ import lombok.Setter;
 public class EntregaDTO {
     private Long rutaId;
     private double costoReal;
-    private double tiempoReal;
+    private Integer tiempoRealSeg;
 }

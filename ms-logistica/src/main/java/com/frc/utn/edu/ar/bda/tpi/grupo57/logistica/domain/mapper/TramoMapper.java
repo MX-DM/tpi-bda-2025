@@ -10,7 +10,7 @@ public class TramoMapper {
                 t.getId(),
                 t.getDestino() != null ? t.getDestino().getNombre() : "—",
                 t.getDistanciaKm(),
-                t.getTiempoEstimadoMinutos(),
+                t.getTiempoEstimadoSeg(),
                 t.getCostoEstimado(),
                 t.getRuta() != null ? t.getRuta().getId() : null
         );

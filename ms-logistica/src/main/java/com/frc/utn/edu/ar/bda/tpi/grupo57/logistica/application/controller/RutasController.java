@@ -2,6 +2,7 @@ package com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.application.controller;
 
 import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.dto.*;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.mapper.RutaMapper;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.mapper.UbicacionMapper;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.model.*;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.service.RoutePlannerService;
 import lombok.RequiredArgsConstructor;
@@ -40,6 +41,12 @@ public class RutasController {
     public RutaDTO obtenerRuta(@PathVariable Long id) {
         Ruta ruta = routePlannerService.obtenerRutaPorId(id);
         return RutaMapper.toDto(ruta);
+    }
+
+    @GetMapping("/{id}/ubicacion")
+    public UbicacionDTO obtenerUbicacionRuta(@PathVariable Long id) {
+        Ubicacion ubicacion = routePlannerService.obtenerUbicacionActual(id);
+        return UbicacionMapper.toDto(ubicacion);
     }
 }
 

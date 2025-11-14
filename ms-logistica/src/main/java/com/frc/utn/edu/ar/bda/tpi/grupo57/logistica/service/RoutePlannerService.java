@@ -5,6 +5,7 @@ import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.model.*;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.service.helper.DatosCamionCalculo;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.service.helper.RouteMetrics;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.repository.*;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,6 +16,7 @@ import java.time.LocalDateTime;
 import java.util.*;
 
 @Service
+@RequiredArgsConstructor
 public class RoutePlannerService {
 
     private final UbicacionRepository ubicacionRepo;
@@ -34,24 +36,6 @@ public class RoutePlannerService {
 
     @Value("${logistica.maxDepositosConsiderados:5}")
     private int maxDepositosConsiderados;
-
-    public RoutePlannerService(UbicacionRepository ubicacionRepo,
-                               GoogleMapsService googleMapsService,
-                               TruckSelectorService truckSelectorService,
-                               CostCalculatorService costCalculatorService,
-                               TarifaRepository tarifaRepository,
-                               RutaRepository rutaRepository,
-                               TramoRepository tramoRepository,
-                               CamionRepository camionRepository) {
-        this.ubicacionRepo = ubicacionRepo;
-        this.googleMapsService = googleMapsService;
-        this.truckSelectorService = truckSelectorService;
-        this.costCalculatorService = costCalculatorService;
-        this.tarifaRepository = tarifaRepository;
-        this.rutaRepository = rutaRepository;
-        this.tramoRepository = tramoRepository;
-        this.camionRepository = camionRepository;
-    }
 
     @Transactional
     public Ruta generarRutaConTramos(GenerateRouteRequest req) {
@@ -172,7 +156,7 @@ public class RoutePlannerService {
 
             int estadia = t.getEstadiaDias() != null ? t.getEstadiaDias() : 0;
 
-            tiempoTotalMin += Optional.ofNullable(t.getTiempoEstimadoMinutos()).orElse(0) + (estadia * 12 * 60);
+            tiempoTotalMin += Optional.of(t.getTiempoEstimadoSeg() / 60).orElse(0) + (estadia * 12 * 60);
             costoTotal = costoTotal.add(costo);
         }
 
@@ -195,6 +179,12 @@ public class RoutePlannerService {
                 .orElseThrow(() -> new NoSuchElementException("Ruta no encontrada con id: " + id));
     }
 
+    public Ubicacion obtenerUbicacionActual(Long rutaId) {
+        return tramoRepository.findTramoActualByRutaId(rutaId)
+                .map(Tramo::getOrigen)   // ubicación actual
+                .orElseThrow(() -> new NoSuchElementException("No se encontró tramo actual para la ruta " + rutaId));
+    }
+
 
     // -------------------------------------------------------------------------
 
@@ -203,14 +193,14 @@ public class RoutePlannerService {
         tramo.setOrigen(origen);
         tramo.setDestino(destino);
         tramo.setDistanciaKm(metrics.distanciaKm());
-        tramo.setTiempoEstimadoMinutos((int) metrics.duracionMinutos());
+        tramo.setTiempoEstimadoSeg(metrics.duracionSeg());
         tramo.setFechaHoraInicioEstimada(fechaInicioEstimada);
         tramo.setEstadiaDias(destino.getTipoUbicacion() == TipoUbicacion.DEPOSITO ? 1 : 0);
         tramo.setEstado(EstadoTramo.SIN_ASIGNAR);
 
         // Calcular fecha fin estimada
         LocalDateTime fechaFinEstimada = fechaInicioEstimada
-                .plusMinutes(tramo.getTiempoEstimadoMinutos())
+                .plusSeconds(tramo.getTiempoEstimadoSeg())
                 .plusDays(tramo.getEstadiaDias() != null ? tramo.getEstadiaDias() : 0);
         tramo.setFechaHoraFinEstimada(fechaFinEstimada);
 

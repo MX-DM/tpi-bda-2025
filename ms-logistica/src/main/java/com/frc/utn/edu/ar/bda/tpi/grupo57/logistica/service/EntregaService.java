@@ -71,7 +71,7 @@ public class EntregaService {
      * tomando la diferencia entre el inicio del primer tramo y el fin del último tramo.
      */
 
-    public long calcularTiempoRealMinutos(Ruta ruta) {
+    public Integer calcularTiempoRealSegundos(Ruta ruta) {
         LocalDateTime inicioRuta = ruta.getTramos().stream()
                 .map(Tramo::getInicioViaje)
                 .filter(Objects::nonNull)
@@ -85,20 +85,20 @@ public class EntregaService {
                 .orElse(null);
 
         if (inicioRuta == null || finRuta == null) {
-            return 0L; // Ruta aún no completada
+            return null; // Ruta aún no completada
         }
 
-        return Duration.between(inicioRuta, finRuta).toMinutes();
+        return Math.toIntExact(Duration.between(inicioRuta, finRuta).toSeconds());
     }
 
     public EntregaDTO generarEntregaDTO(Ruta ruta) {
         BigDecimal costo = calcularCostoReal(ruta);
-        long tiempoMinutos = calcularTiempoRealMinutos(ruta);
+        Integer tiempoSeg = calcularTiempoRealSegundos(ruta);
 
         EntregaDTO dto = new EntregaDTO();
         dto.setRutaId(ruta.getId());
         dto.setCostoReal(costo.doubleValue());
-        dto.setTiempoReal(tiempoMinutos / 60.0); // en horas
+        dto.setTiempoRealSeg(tiempoSeg);
 
         return dto;
     }

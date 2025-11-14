@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface TramoRepository extends JpaRepository<Tramo, Long> {
 
@@ -23,5 +24,14 @@ public interface TramoRepository extends JpaRepository<Tramo, Long> {
           )
     """)
     List<Tramo> findTramosDisponiblesEnDeposito(@Param("depositoId") Long depositoId);
+
+    @Query("""
+    SELECT t
+    FROM Tramo t
+    WHERE t.ruta.id = :rutaId
+      AND t.estado <> com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.model.EstadoTramo.FINALIZADO
+    ORDER BY t.id ASC
+    """)
+    Optional<Tramo> findTramoActualByRutaId(@Param("rutaId") Long rutaId);
 
 }
