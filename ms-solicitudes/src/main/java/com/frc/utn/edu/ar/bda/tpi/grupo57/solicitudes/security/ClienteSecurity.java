@@ -14,7 +14,7 @@ public class ClienteSecurity {
     public boolean isOwner(Long clienteId, Authentication authentication) {
 
         String keycloakId = SecurityUtils.extraerKeycloakId(authentication);
-
+        System.out.println(keycloakId);
         return clienteRepository.findById(clienteId)
                 .map(c -> keycloakId.equals(c.getKeycloakId()))
                 .orElse(false);

@@ -37,7 +37,7 @@ public class ClienteController {
     @PostMapping
     public ResponseEntity<ClienteDTO> crearCliente(@RequestBody Cliente cliente, Authentication authentication) {
         String keycloakId = authentication.getName(); // el "sub" del JWT
-        System.out.println(authentication);
+
         cliente.setKeycloakId(keycloakId);
 
         ClienteDTO dto = clienteService.convertirEnClienteDTO(clienteService.obtenerOCrear(cliente));

@@ -62,6 +62,19 @@
     },
 
     {
+      "username": "pabloclavo",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Pablo",
+      "lastName": "Clavo",
+      "email": "pabloclavo@gmail.bda",
+      "credentials": [
+        { "type": "password", "value": "pabloclavo", "temporary": false }
+      ],
+      "realmRoles": ["CLIENTE"]
+    },
+
+    {
       "username": "service-account-ms-solicitudes",
       "enabled": true,
       "serviceAccountClientId": "ms-solicitudes",
