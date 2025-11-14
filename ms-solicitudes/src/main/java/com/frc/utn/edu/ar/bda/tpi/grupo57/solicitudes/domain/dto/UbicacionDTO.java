@@ -11,4 +11,6 @@ public class UbicacionDTO {
     private String direccion;
     private String latitud;
     private String longitud;
+    private String tipoUbicacion;
+    private Long idCiudad;
 }

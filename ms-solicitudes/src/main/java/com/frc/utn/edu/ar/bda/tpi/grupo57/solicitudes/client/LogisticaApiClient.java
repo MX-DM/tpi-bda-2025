@@ -27,7 +27,7 @@ public class LogisticaApiClient {
     public UbicacionDTO getUbicacionActualRuta(Long rutaId) {
         String token = tokenService.getServiceToken();
         return logisticaClient.get()
-                .uri("/ubicaciones?rutaId={rutaId}", rutaId)
+                .uri("/rutas/{rutaId}/ubicacion", rutaId)
                 .header("Authorization", "Bearer " + token)
                 .accept(MediaType.APPLICATION_JSON)
                 .retrieve()

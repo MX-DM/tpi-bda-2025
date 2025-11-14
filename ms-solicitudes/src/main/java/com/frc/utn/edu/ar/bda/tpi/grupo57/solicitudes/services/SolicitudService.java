@@ -4,6 +4,7 @@ import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.client.LogisticaApiClient;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.dto.*;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.model.*;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.exception.CambioDeEstadoInvalidoException;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.exception.NoAplicaException;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.repository.*;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -13,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -28,7 +30,7 @@ public class SolicitudService {
     private final LogisticaApiClient logisticaApiClient;
 
     /**
-     * Crea una nueva solicitud con estado inicial "Pendiente".
+     * Crea una nueva solicitud con estado inicial "EnBorrador".
      */
     public SolicitudCreadaDTO crearSolicitud(SolicitudCreacionDTO solicitudCreacion) {
         Cliente cliente = new Cliente();
@@ -50,6 +52,8 @@ public class SolicitudService {
         // Limpio si había ID en las ubicaciones porque creo nuevas
         solicitudCreacion.getOrigen().setUbicacionId(null);
         solicitudCreacion.getDestino().setUbicacionId(null);
+        solicitudCreacion.getOrigen().setTipoUbicacion("CLIENTE");
+        solicitudCreacion.getDestino().setTipoUbicacion("CLIENTE");
 
         // Creo las ubicaciones y guardo sus ID posteriormente
         UbicacionDTO origen = logisticaApiClient.crearUbicacion(solicitudCreacion.getOrigen());
@@ -187,6 +191,7 @@ public class SolicitudService {
         solicitud.setCostoEstimado(creacionRutaDTO.getCostoEstimado());
         solicitud.setFechaHoraInicio(LocalDateTime.now());
         solicitud.setFechaHoraFinEstimada(tiempoEstimadoAFechaHoraEstimada(creacionRutaDTO.getTiempoEstimado()));
+        solicitud.setTiempoEstimadoSegundos(creacionRutaDTO.getTiempoEstimado());
 
         EstadoContenedor estadoContenedor = estadoContenedorService.obtenerPorNombre(EstadoContenedor.EnEspera);
         EstadoSolicitud estadoSolicitud = estadoSolicitudService.obtenerPorNombre(EstadoSolicitud.Programada);
@@ -260,10 +265,15 @@ public class SolicitudService {
     }
 
     @Transactional
-    public void entregarSolicitud(Long rutaId) {
+    public void entregarSolicitud(Long rutaId, EntregaDTO entrega) {
+        if(!Objects.equals(rutaId, entrega.getRutaId())) throw new NoAplicaException("IDs de rutas inconsistentes");
+
         EstadoSolicitud estadoSolicitud = estadoSolicitudService.obtenerPorNombre(EstadoSolicitud.Entregada);
         EstadoContenedor estadoContenedor = estadoContenedorService.obtenerPorNombre(EstadoContenedor.Entregado);
         Solicitud solicitud = obtenerSolicitudPorRutaId(rutaId);
+        solicitud.setCostoReal(entrega.getCostoReal());
+        solicitud.setFechaHoraFin(LocalDateTime.now());
+        solicitud.setTiempoRealSegundos(entrega.getTiempoReal());
 
         actualizarEstadoSolicitud(solicitud, estadoSolicitud, estadoContenedor);
     }

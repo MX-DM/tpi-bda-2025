@@ -43,6 +43,9 @@ public class Solicitud {
     @Column(name = "costo_estimado", nullable = true)
     private Double costoEstimado;
 
+    @Column(name = "tiempo_estimado_segundos")
+    private Integer tiempoEstimadoSegundos;
+
     @Column(name = "fecha_creacion", nullable = false)
     private LocalDateTime fechaCreacion;
 
@@ -51,6 +54,9 @@ public class Solicitud {
 
     @Column(name = "fecha_fin_estimada")
     private LocalDateTime fechaHoraFinEstimada;
+
+    @Column(name = "tiempo_real_segundos")
+    private Integer tiempoRealSegundos;
 
     @Column(name = "fecha_fin_real")
     private LocalDateTime fechaHoraFin;

@@ -30,3 +30,7 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### H2 ###
+.h2/bda_solicitudes.mv.db
+

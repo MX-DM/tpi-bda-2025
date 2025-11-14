@@ -1,5 +1,6 @@
 package com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.controller;
 
+import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.dto.EntregaDTO;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.dto.SolicitudCreacionDTO;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.dto.SolicitudCreadaDTO;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.domain.dto.SolicitudDetalladaDTO;
@@ -61,8 +62,8 @@ public class SolicitudController {
 
     @PreAuthorize(SecurityExpressions.INTERNO_ONLY)
     @PostMapping("/entregada/{rutaId}")
-    public ResponseEntity<Void> entregarSolicitud(@PathVariable Long rutaId) {
-        solicitudService.entregarSolicitud(rutaId);
+    public ResponseEntity<Void> entregarSolicitud(@PathVariable Long rutaId, @RequestBody EntregaDTO entrega) {
+        solicitudService.entregarSolicitud(rutaId, entrega);
         return ResponseEntity.status(HttpStatus.OK).build();
     }
 

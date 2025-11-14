@@ -8,7 +8,5 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class TipoTramoDTO {
-    private Long tipoTramoId;
     private String nombre;
-    private String descripcion;
 }
