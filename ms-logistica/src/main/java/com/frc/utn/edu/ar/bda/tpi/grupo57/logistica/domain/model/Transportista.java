@@ -1,7 +1,9 @@
 package com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.model;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.util.ArrayList;
@@ -11,6 +13,8 @@ import java.util.List;
 @Setter
 @Entity
 @Table(name = "transportista")
+@AllArgsConstructor
+@NoArgsConstructor
 public class Transportista {
 
     @Id

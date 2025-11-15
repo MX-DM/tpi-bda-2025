@@ -9,7 +9,7 @@ import org.springframework.web.client.RestClient;
 public class RestClientConfig {
 
     @Bean
-    public RestClient solicitudesClient(@Value("${solicitudes.base-url}") String baseUrl) {
+    public RestClient solicitudesClient(@Value("${api.solicitudes.base-url}") String baseUrl) {
         return RestClient.builder()
                 .baseUrl(baseUrl)
                 .build();
