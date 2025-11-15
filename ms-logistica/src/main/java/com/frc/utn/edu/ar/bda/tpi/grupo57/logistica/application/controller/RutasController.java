@@ -1,0 +1,52 @@
+package com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.application.controller;
+
+import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.dto.*;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.mapper.RutaMapper;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.mapper.UbicacionMapper;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.model.*;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.service.RoutePlannerService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+
+
+@RestController
+@RequestMapping("/rutas")
+@RequiredArgsConstructor
+public class RutasController {
+
+    private final RoutePlannerService routePlannerService;
+
+    @PostMapping
+    public CreacionRutaDTO crearRuta(@RequestParam("origen") Long origenId,
+                                     @RequestParam("destino") Long destinoId,
+                                     @RequestParam(value = "peso", required = false) Double pesoKg,
+                                     @RequestParam(value = "volumen", required = false) Double volumenM3) {
+
+        GenerateRouteRequest req = new GenerateRouteRequest();
+        req.origenId = origenId;
+        req.destinoId = destinoId;
+        req.pesoKg = pesoKg;
+        req.volumenM3 = volumenM3;
+
+        Ruta ruta = routePlannerService.generarRutaConTramos(req);
+
+        return new CreacionRutaDTO(
+                RutaMapper.toDto(ruta),
+                ruta.getTiempoEstimadoTotalMinutos(),
+                ruta.getCostoEstimadoTotal() != null ? ruta.getCostoEstimadoTotal().doubleValue() : 0.0
+        );
+    }
+
+    @GetMapping("/{id}")
+    public RutaDTO obtenerRuta(@PathVariable Long id) {
+        Ruta ruta = routePlannerService.obtenerRutaPorId(id);
+        return RutaMapper.toDto(ruta);
+    }
+
+    @GetMapping("/{id}/ubicacion")
+    public UbicacionDTO obtenerUbicacionRuta(@PathVariable Long id) {
+        Ubicacion ubicacion = routePlannerService.obtenerUbicacionActual(id);
+        return UbicacionMapper.toDto(ubicacion);
+    }
+}
+
