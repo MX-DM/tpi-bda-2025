@@ -74,10 +74,10 @@ public class ClienteService {
         return clienteDTO;
     }
 
-    public void isOwner(Long idContenedor, Authentication authentication) {
+    public void isOwner(Long idCliente, Authentication authentication) {
         ClienteSecurity security = new ClienteSecurity(clienteRepository);
 
-        if (!security.isOwner(idContenedor, authentication)){
+        if (!security.isOwner(idCliente, authentication)){
             throw new AccesoNoAutorizado("No tiene permitido acceder a estos datos");
         }
     }

@@ -6,7 +6,7 @@ public class SecurityExpressions {
     public static final String CLIENTE_ONLY = "hasRole('CLIENTE')";
 
     // --- OPERADOR ---
-    public static final String OPERADOR_OR_CLIENTE = "hasAnyRole('ADMIN','CLIENTE')";
+    public static final String OPERADOR_OR_CLIENTE = "hasAnyRole('OPERADOR','CLIENTE')";
 
     // --- ADMIN ---
     public static final String ADMIN_OR_OPERADOR = "hasAnyRole('ADMIN','OPERADOR')";

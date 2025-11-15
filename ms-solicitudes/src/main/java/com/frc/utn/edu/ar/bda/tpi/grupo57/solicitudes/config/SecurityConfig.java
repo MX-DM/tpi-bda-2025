@@ -35,33 +35,6 @@ public class SecurityConfig {
                         // Salud / público
                         .requestMatchers("/actuator/health", "/error").permitAll()
 
-                        // CLIENTE: registro y consulta propia
-                        .requestMatchers(HttpMethod.POST, "/cliente").hasRole("CLIENTE")
-                        .requestMatchers(HttpMethod.PUT, "/cliente").hasRole("CLIENTE")
-
-                        // OPERADOR: gestión de clientes
-                        .requestMatchers(HttpMethod.GET, "/cliente/**").hasAnyRole("OPERADOR", "ADMIN")
-
-                        // SOLICITUDES
-                        .requestMatchers(HttpMethod.POST, "/solicitud").hasRole("CLIENTE")
-                        .requestMatchers(HttpMethod.PATCH, "/solicitud/**").hasRole("CLIENTE")
-                        .requestMatchers(HttpMethod.POST, "/solicitud/*/programar").hasAnyRole("OPERADOR", "ADMIN", "CLIENTE")
-
-                        // Actualizaciones logísticas
-                        .requestMatchers("/solicitud/en-transito/**",
-                                "/solicitud/entregada/**",
-                                "/solicitud/cancelada/**",
-                                "/solicitud/contenedor-en-deposito/**",
-                                "/solicitud/contenedor-en-transito/**")
-                        .hasAnyRole("OPERADOR", "ADMIN", "INTERNO")
-
-                        // Contenedores
-                        .requestMatchers("/contenedor/**").hasAnyRole("OPERADOR", "ADMIN")
-
-                        // Listar solicitudes / ver detalle
-                        .requestMatchers(HttpMethod.GET, "/solicitud/**").hasAnyRole("CLIENTE", "OPERADOR", "ADMIN", "INTERNO")
-
-                        // Todo lo demás: autenticado
                         .anyRequest().authenticated()
                 )
                 .oauth2ResourceServer(oauth2 ->

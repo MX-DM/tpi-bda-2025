@@ -28,9 +28,10 @@ public class ClienteController {
         return clienteService.obtenerTodos();
     }
 
-    @GetMapping("/cliente/{id}")
     @PreAuthorize(SecurityExpressions.CLIENTE_ONLY)
+    @GetMapping("/{id}")
     public ResponseEntity<ClienteDTO> obtenerClientePorId(@PathVariable Long id, Authentication authentication) {
+        System.out.println(authentication.getPrincipal());
         clienteService.isOwner(id, authentication);
         return ResponseEntity.ok(clienteService.obtenerPorId(id));
     }
@@ -39,7 +40,7 @@ public class ClienteController {
     @PostMapping
     public ResponseEntity<ClienteDTO> crearCliente(@RequestBody Cliente cliente, Authentication authentication) {
         String keycloakId = authentication.getName(); // el "sub" del JWT
-
+        System.out.println("Keycloak ID: " + keycloakId);
         cliente.setKeycloakId(keycloakId);
 
         ClienteDTO dto = clienteService.convertirEnClienteDTO(clienteService.obtenerOCrear(cliente));
