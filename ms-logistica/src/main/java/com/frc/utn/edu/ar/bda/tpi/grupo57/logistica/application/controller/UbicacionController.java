@@ -53,8 +53,7 @@ public class UbicacionController {
     @PreAuthorize(SecurityExpressions.INTERNO_OR_ADMIN_OR_OPERADOR)
     @PostMapping
     public UbicacionDTO crearUbicacion(@RequestBody UbicacionDTO dto) {
-        Ubicacion ubicacion = UbicacionMapper.toEntity(dto);
-        Ubicacion guardada = ubicacionService.guardar(ubicacion);
+        Ubicacion guardada = ubicacionService.guardar(dto);
         return UbicacionMapper.toDto(guardada);
     }
 

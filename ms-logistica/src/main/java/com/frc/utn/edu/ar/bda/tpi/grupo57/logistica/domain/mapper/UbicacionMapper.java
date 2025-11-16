@@ -11,20 +11,9 @@ public class UbicacionMapper {
         dto.setDireccion(ubicacion.getDireccion());
         dto.setLatitud(ubicacion.getLatitud() != null ? ubicacion.getLatitud().toString() : null);
         dto.setLongitud(ubicacion.getLongitud() != null ? ubicacion.getLongitud().toString() : null);
+        dto.setTipoUbicacion(ubicacion.getTipoUbicacion() != null ? ubicacion.getTipoUbicacion().toString() : null);
+        dto.setIdCiudad(ubicacion.getCiudad().getId());
         return dto;
     }
 
-    public static Ubicacion toEntity(UbicacionDTO dto) {
-        Ubicacion ubicacion = new Ubicacion();
-        ubicacion.setId(dto.getUbicacionId());
-        ubicacion.setDireccion(dto.getDireccion());
-        if (dto.getLatitud() != null) {
-            ubicacion.setLatitud(Double.parseDouble(dto.getLatitud()));
-        }
-        if (dto.getLongitud() != null) {
-            ubicacion.setLongitud(Double.parseDouble(dto.getLongitud()));
-        }
-        // tipoUbicacion y ciudad se asignan en el service si corresponde
-        return ubicacion;
-    }
 }

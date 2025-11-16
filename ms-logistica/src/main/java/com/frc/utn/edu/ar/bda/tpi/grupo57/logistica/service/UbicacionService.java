@@ -30,17 +30,22 @@ public class UbicacionService {
                 .orElseThrow(() -> new EntityNotFoundException("Ubicación no encontrada con id: " + id));
     }
 
-    public Ubicacion guardar(Ubicacion ubicacion) {
-        if (ubicacion.getCiudad() == null || ubicacion.getCiudad().getId() == null) {
+
+    // Hay que mejorar el metodo para que puedas crear un deposito y una de cliente. Al DTO le falta enviar costoEstadia.
+    public Ubicacion guardar(UbicacionDTO ubicacion) {
+        if (ubicacion.getIdCiudad() == null) {
             throw new IllegalArgumentException("La ubicación debe tener una ciudad válida asignada.");
         }
 
         // Validar que la ciudad exista antes de guardar
-        Ciudad ciudad = ciudadRepository.findById(ubicacion.getCiudad().getId())
-                .orElseThrow(() -> new EntityNotFoundException("Ciudad no encontrada con id: " + ubicacion.getCiudad().getId()));
+        Ciudad ciudad = ciudadRepository.findById(ubicacion.getIdCiudad())
+                    .orElseThrow(() -> new EntityNotFoundException("Ciudad no encontrada con id: " + ubicacion.getIdCiudad()));
 
-        ubicacion.setCiudad(ciudad);
-        return ubicacionRepository.save(ubicacion);
+        Ubicacion nueva = new Ubicacion(null, ubicacion.getDireccion(), ciudad,
+                Double.parseDouble(ubicacion.getLatitud()), Double.parseDouble(ubicacion.getLongitud()), null,
+                TipoUbicacion.CLIENTE, null);
+
+        return ubicacionRepository.save(nueva);
     }
 
     public void eliminar(Long id) {
