@@ -19,7 +19,7 @@ public class Tramo {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne
+    @ManyToOne(fetch =  FetchType.LAZY)
     @JoinColumn(name = "ruta_id", nullable = false)
     private Ruta ruta;
 

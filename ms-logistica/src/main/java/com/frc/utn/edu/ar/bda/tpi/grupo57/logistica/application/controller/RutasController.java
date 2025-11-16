@@ -24,7 +24,6 @@ public class RutasController {
                                      @RequestParam("destino") Long destinoId,
                                      @RequestParam(value = "peso", required = false) Double pesoKg,
                                      @RequestParam(value = "volumen", required = false) Double volumenM3) {
-        System.out.println("IMPACTA ACÁ EN CREACION");
         GenerateRouteRequest req = new GenerateRouteRequest();
         req.origenId = origenId;
         req.destinoId = destinoId;

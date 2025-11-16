@@ -61,8 +61,6 @@ public class RoutePlannerService {
                 Optional.ofNullable(req.volumenM3).orElse(0.0)
         );
 
-
-
         // distancia total con Google Distance Matrix
         RouteMetrics totalMetrics = googleMapsService.obtenerMetricas(
                 origen.getLatitud(), origen.getLongitud(),
@@ -70,8 +68,8 @@ public class RoutePlannerService {
         );
 
         Ruta ruta = new Ruta();
-        System.out.println("RUTA ID: " + ruta.getId());
         ruta.setCantidadTramos(0);
+        ruta.setCantidadDepositos(0);
         ruta.setDistanciaTotalKm(totalMetrics.distanciaKm());
         ruta = rutaRepository.save(ruta);
 
@@ -167,18 +165,22 @@ public class RoutePlannerService {
             costoTotal = costoTotal.add(costo);
         }
 
+        Integer cantidadDepositos = 0;
+        for (Tramo t : tramosGenerados) {
+            if(t.getOrigen().getTipoUbicacion().equals(TipoUbicacion.DEPOSITO)){
+                cantidadDepositos++;
+            }
+        }
+
         ruta.setTramos(tramosGenerados);
         ruta.setDistanciaTotalKm(totalMetrics.distanciaKm());
         ruta.setTiempoEstimadoTotalMinutos(tiempoTotalMin);
         ruta.setCostoEstimadoTotal(costoTotal);
         ruta.setCantidadTramos(tramosGenerados.size());
+        ruta.setCantidadDepositos(cantidadDepositos);
         ruta.setPesoContenedorKg(req.pesoKg);
         ruta.setVolumenContenedorM3(req.volumenM3);
-        System.out.println(ruta.getId());
-        // fijate que me tenes que retornar la ruta que te devuelve el SAVE porque si no no tiene id (creo)
-        rutaRepository.save(ruta);
-
-        return ruta;
+        return rutaRepository.save(ruta);
     }
 
 

@@ -17,17 +17,20 @@ public class TransportistaController {
     @PreAuthorize(SecurityExpressions.ADMIN_OR_OPERADOR)
     @GetMapping
     public List<Transportista> listar() {
-        return service.listarTodos(); }
+        return service.listarTodos();
+    }
 
     @PreAuthorize(SecurityExpressions.ADMIN_OR_OPERADOR)
     @GetMapping("/{id}")
     public Transportista obtener(@PathVariable Long id) {
-        return service.obtener(id); }
+        return service.obtener(id);
+    }
 
     @PreAuthorize(SecurityExpressions.ADMIN_OR_OPERADOR)
     @PostMapping
     public Transportista crear(@RequestBody Transportista t) {
-        return service.guardar(t); }
+        return service.guardar(t);
+    }
 
     @PreAuthorize(SecurityExpressions.ADMIN_OR_OPERADOR)
     @PutMapping("/{id}")

@@ -51,10 +51,10 @@ public class ViajeService {
             camionRepository.save(tramo.getCamion());
         }
 
-        solicitudesApiClient.notificarContenedorEnTransito(tramo.getRuta().getId());
-
         if (esPrimerTramo) {
             solicitudesApiClient.notificarSolicitudEnTransito(tramo.getRuta().getId());
+        } else {
+            solicitudesApiClient.notificarContenedorEnTransito(tramo.getRuta().getId());
         }
 
         return tramo;

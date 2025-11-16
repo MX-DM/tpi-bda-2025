@@ -76,20 +76,6 @@ public class SolicitudService {
     }
 
     /**
-     * Cambia el estado de una solicitud existente.
-     */
-    public Solicitud cambiarEstado(Long solicitudId, String nuevoEstadoNombre) {
-        Solicitud solicitud = solicitudRepository.findById(solicitudId)
-                .orElseThrow(() -> new EntityNotFoundException("Solicitud no encontrada"));
-
-        EstadoSolicitud nuevoEstado = estadoSolicitudService.obtenerPorNombre(nuevoEstadoNombre);
-
-        solicitud.setEstadoSolicitud(nuevoEstado);
-
-        return solicitudRepository.save(solicitud);
-    }
-
-    /**
      * Listar solicitudes, con filtros opcionales por cliente o estado.
      */
     @Transactional(readOnly = true)
@@ -256,9 +242,9 @@ public class SolicitudService {
         };
         solicitud.setEstadoSolicitud(estadoSolicitud);
 
-        solicitud.getContenedor().setEstadoContenedor(estadoContenedor);
         // CONTROLAR
         contenedorService.agregarHistorialAContenedor(solicitud.getContenedor(), estadoContenedor);
+        solicitud.getContenedor().setEstadoContenedor(estadoContenedor);
 
         return solicitudRepository.save(solicitud);
     }
