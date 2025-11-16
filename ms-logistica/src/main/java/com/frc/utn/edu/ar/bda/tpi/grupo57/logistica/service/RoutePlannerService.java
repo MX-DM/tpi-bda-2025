@@ -39,6 +39,7 @@ public class RoutePlannerService {
 
     @Transactional
     public Ruta generarRutaConTramos(GenerateRouteRequest req) {
+        System.out.println("Generar ruta con tramos");
         Ubicacion origen = ubicacionRepo.findById(req.origenId)
                 .orElseThrow(() -> new NoSuchElementException("Origen no encontrado"));
         Ubicacion destino = ubicacionRepo.findById(req.destinoId)
@@ -69,6 +70,7 @@ public class RoutePlannerService {
         );
 
         Ruta ruta = new Ruta();
+        System.out.println("RUTA ID: " + ruta.getId());
         ruta.setCantidadTramos(0);
         ruta.setDistanciaTotalKm(totalMetrics.distanciaKm());
         ruta = rutaRepository.save(ruta);
@@ -172,6 +174,7 @@ public class RoutePlannerService {
         ruta.setCantidadTramos(tramosGenerados.size());
         ruta.setPesoContenedorKg(req.pesoKg);
         ruta.setVolumenContenedorM3(req.volumenM3);
+        System.out.println(ruta.getId());
         rutaRepository.save(ruta);
 
         return ruta;

@@ -30,6 +30,9 @@ public class Transportista {
     @Column(length = 20)
     private String telefono;
 
+    @Column(length = 60)
+    private String keycloakId;
+
     @OneToMany(mappedBy = "transportista")
     private List<Tramo> tramos = new ArrayList<>();
 }

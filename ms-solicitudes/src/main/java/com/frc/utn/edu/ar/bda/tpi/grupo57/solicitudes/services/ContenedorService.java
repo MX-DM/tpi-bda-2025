@@ -44,7 +44,7 @@ public class ContenedorService {
     }
 
     public Contenedor crearContenedor(Contenedor contenedor) {
-        contenedor.setEstadoContenedor(estadoContenedorService.obtenerPorNombre(EstadoContenedor.EnEspera));
+        contenedor.setEstadoContenedor(estadoContenedorService.obtenerPorNombre(EstadoContenedor.EnBorrador));
         Contenedor contenedorPeristido = contenedorRepository.save(contenedor);
 
         HistorialEstadoContenedor historial = new HistorialEstadoContenedor();

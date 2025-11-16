@@ -1,7 +1,10 @@
 package com.frc.utn.edu.ar.bda.tpi.grupo57.solicitudes.services;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
 
 import java.time.Instant;
@@ -31,20 +34,31 @@ public class KeycloakTokenService {
 
     public synchronized String getServiceToken() {
         if (cachedToken == null || Instant.now().isAfter(tokenExpirationTime)) {
-            Map response = restClient.post()
+
+            MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
+            form.add("grant_type", "client_credentials");
+            form.add("client_id", clientId);
+            form.add("client_secret", clientSecret);
+
+            Map<?,?> response = restClient.post()
                     .uri(tokenUrl)
-                    .body(Map.of(
-                            "grant_type", "client_credentials",
-                            "client_id", clientId,
-                            "client_secret", clientSecret
-                    ))
+                    .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .body(form)
                     .retrieve()
                     .body(Map.class);
 
-            assert response != null;
-            cachedToken = response.get("access_token").toString();
-            tokenExpirationTime = Instant.now()
-                    .plusSeconds(Long.parseLong((String) response.get("expires_in")));
+            if (response == null || !response.containsKey("access_token")) {
+                throw new IllegalStateException("Token response vacío de Keycloak");
+            }
+
+            cachedToken = String.valueOf(response.get("access_token"));
+
+            Object exp = response.get("expires_in"); // puede venir como Number o String
+            long seconds = (exp instanceof Number)
+                    ? ((Number) exp).longValue()
+                    : Long.parseLong(String.valueOf(exp));
+            tokenExpirationTime = Instant.now().plusSeconds(seconds - 5); // pequeño margen
         }
         return cachedToken;
     }

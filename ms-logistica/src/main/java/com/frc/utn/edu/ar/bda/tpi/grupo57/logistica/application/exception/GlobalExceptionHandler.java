@@ -21,6 +21,12 @@ public class GlobalExceptionHandler {
                 .body(new ApiError(400, "Bad Request", ex.getMessage(), req.getRequestURI()));
     }
 
+    @ExceptionHandler(AccesoNoAutorizado.class)
+    public ResponseEntity<ApiError> handleAccesoNoAutorizado(AccesoNoAutorizado ex, HttpServletRequest req) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(new ApiError(401, "Unauthorized", ex.getMessage(), req.getRequestURI()));
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiError> handleOther(Exception ex, HttpServletRequest req) {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)

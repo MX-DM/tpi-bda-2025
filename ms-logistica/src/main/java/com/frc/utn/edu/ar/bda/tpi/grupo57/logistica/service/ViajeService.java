@@ -1,10 +1,14 @@
 package com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.service;
 
+import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.application.exception.AccesoNoAutorizado;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.dto.EntregaDTO;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.model.*;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.repository.*;
 import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.client.SolicitudesApiClient;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.security.TransportistaSecurity;
 import lombok.RequiredArgsConstructor;
+import org.apache.tomcat.util.http.parser.Authorization;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,6 +25,7 @@ public class ViajeService {
     private final HistorialEstadoTramoRepository historialRepository;
     private final SolicitudesApiClient solicitudesApiClient;
     private final EntregaService entregaService;
+    private final TransportistaRepository transportistaRepository;
 
     @Transactional
     public Tramo iniciarViaje(Long tramoId) {
@@ -111,6 +116,12 @@ public class ViajeService {
                 });
     }
 
+    public void puedeActualizarTramo(Long tramoId, Authentication authentication) {
+        TransportistaSecurity transportistaSecurity = new TransportistaSecurity(tramoRepository);
 
+        if(!transportistaSecurity.puedeActualizarTramo(tramoId, authentication)){
+            throw new AccesoNoAutorizado("Acceso no Autorizado del TRANSPORTISTA al TRAMO");
+        }
+    }
 }
 

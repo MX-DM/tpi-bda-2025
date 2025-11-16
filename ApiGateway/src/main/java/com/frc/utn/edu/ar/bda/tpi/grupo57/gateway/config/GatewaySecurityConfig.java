@@ -18,6 +18,16 @@ public class GatewaySecurityConfig {
         http
                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
                 .authorizeExchange(exchanges -> exchanges
+                        .pathMatchers(
+                                "/api/solicitudes/v3/api-docs/**",
+                                "/api/solicitudes/swagger-ui.html",
+                                "/api/solicitudes/swagger-ui/**"
+                        ).permitAll()
+                        .pathMatchers(
+                                "/api/logistica/v3/api-docs/**",
+                                "/api/logistica/swagger-ui.html",
+                                "/api/logistica/swagger-ui/**"
+                        ).permitAll()
                         // Health y errores públicos
                         .pathMatchers(HttpMethod.GET, "/actuator/health", "/error").permitAll()
                         // Peticiones hacia Keycloak (login, tokens, certs)

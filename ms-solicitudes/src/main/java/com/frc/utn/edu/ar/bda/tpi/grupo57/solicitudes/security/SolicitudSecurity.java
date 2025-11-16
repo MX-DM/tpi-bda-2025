@@ -27,12 +27,14 @@ public class SolicitudSecurity {
     public boolean puedeCrearSolicitud(SolicitudCreacionDTO dto, Authentication authentication) {
         String keycloakId = SecurityUtils.extraerKeycloakId(authentication);
 
-        if (dto == null || dto.getCliente() == null)
+        if (dto == null || dto.getCliente() == null) {
             return false;
+        }
 
         // Caso 1: clienteId viene null → OK
-        if (dto.getCliente().getClienteId() == null)
+        if (dto.getCliente().getClienteId() == null) {
             return true;
+        }
 
         // Caso 2: clienteId pertenece efectivamente al usuario autenticado → OK
         return clienteRepository.findById(dto.getCliente().getClienteId())

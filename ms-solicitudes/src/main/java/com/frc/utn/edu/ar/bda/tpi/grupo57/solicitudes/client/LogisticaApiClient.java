@@ -72,7 +72,13 @@ public class LogisticaApiClient {
     public CreacionRutaDTO crearRuta(Long origenId, Long destinoId, Double pesoKgContenedor, Double volumenM3Contenedor) {
         String token = tokenService.getServiceToken();
         return logisticaClient.post()
-                .uri("/rutas?origen={origenId}&destino={destinoId}&peso={pesoKgContenedor}&volumen={volumenM3Contenedor}", origenId, destinoId, pesoKgContenedor, volumenM3Contenedor)
+                .uri(uriBuilder -> uriBuilder
+                        .path("/rutas")
+                        .queryParam("origen", origenId)
+                        .queryParam("destino", destinoId)
+                        .queryParam("peso",    pesoKgContenedor)
+                        .queryParam("volumen", volumenM3Contenedor)
+                        .build())
                 .header("Authorization", "Bearer " + token)
                 .accept(MediaType.APPLICATION_JSON)
                 .retrieve()

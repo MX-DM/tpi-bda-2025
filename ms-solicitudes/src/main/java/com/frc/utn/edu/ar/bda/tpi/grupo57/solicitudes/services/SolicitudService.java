@@ -190,6 +190,7 @@ public class SolicitudService {
         CreacionRutaDTO creacionRutaDTO = logisticaApiClient.crearRuta(solicitud.getUbicacionOrigenId(), solicitud.getUbicacionDestinoId(), solicitud.getContenedor().getPesoKg(), solicitud.getContenedor().getVolumenM3());
 
         RutaDTO ruta = creacionRutaDTO.getRutaDTO();
+        System.out.println(ruta.getRutaId());
         solicitud.setRutaId(ruta.getRutaId());
 
         solicitud.setCostoEstimado(creacionRutaDTO.getCostoEstimado());

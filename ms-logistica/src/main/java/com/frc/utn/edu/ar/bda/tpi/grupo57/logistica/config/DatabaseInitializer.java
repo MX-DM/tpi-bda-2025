@@ -72,9 +72,9 @@ public class DatabaseInitializer implements CommandLineRunner {
         // =======================
         // 3. TRANSPORTISTAS
         // =======================
-        transportistaRepo.save(new Transportista(null, "Juan", "Pérez", "1133445566", null));
-        transportistaRepo.save(new Transportista(null, "María", "González", "1122334455", null));
-        transportistaRepo.save(new Transportista(null, "Carlos", "Díaz", "1166778899", null));
+        transportistaRepo.save(new Transportista(null, "Juan", "Pérez", "1133445566", "CCC", null));
+        transportistaRepo.save(new Transportista(null, "María", "González", "1122334455", "BBB", null));
+        transportistaRepo.save(new Transportista(null, "Carlos", "Díaz", "1166778899", "AAA", null));
 
         // =======================
         // 4. TARIFAS
