@@ -44,10 +44,15 @@ public class RoutePlannerService {
         Ubicacion destino = ubicacionRepo.findById(req.destinoId)
                 .orElseThrow(() -> new NoSuchElementException("Destino no encontrado"));
 
+        System.out.println("----------------------------------------------------------------------------------------------------------------------------------------------");
+
         // obtener tarifa vigente
         Tarifa tarifa = tarifaRepository.findVigentes(LocalDate.now()).stream()
                 .findFirst()
                 .orElseThrow(() -> new IllegalStateException("No hay tarifa vigente"));
+
+        System.out.println(tarifa);
+        System.out.println("----------------------------------------------------------------------------------------------------------------------------------------------");
 
         // camiones elegibles y promedios
         List<Camion> camionesElegibles = truckSelectorService.buscarCamionesElegibles(
