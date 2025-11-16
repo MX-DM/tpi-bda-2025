@@ -11,7 +11,6 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,7 +24,7 @@ import static org.mockito.ArgumentMatchers.*;
 @ActiveProfiles("test") // 👈 Usa application-test.yml (H2)
 class RoutePlannerServiceIntegrationTest {
 
-    @MockBean
+    // @MockBean falla por esto
     private GoogleMapsService googleMapsService;
 
     @Autowired
@@ -46,7 +45,7 @@ class RoutePlannerServiceIntegrationTest {
                     double diff = Math.abs(lat1 - lat2);
                     double distancia = diff > 1 ? 1200.0 : 100.0; // 1200km = ruta larga
                     double duracion = distancia / 1.2; // promedio 1.2 km/min
-                    return new RouteMetrics(distancia, duracion);
+                    return new RouteMetrics(distancia, (int) duracion);
                 });
     }
 

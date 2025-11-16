@@ -1,6 +1,7 @@
 package com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.client;
 
 import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.dto.EntregaDTO;
+import com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.service.KeycloakTokenService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
@@ -12,16 +13,17 @@ import org.springframework.web.client.RestClient;
 public class SolicitudesApiClient {
 
     private final RestClient solicitudesClient;
+    private final KeycloakTokenService tokenService;
 
-    @Value("${security.service-token:}")
-    private String serviceToken; // opcional, si usás keycloak podés inyectar desde el token service
-
-    private void post(String path) {
+    private void post(String path, Object body) {
         try {
+            String token = tokenService.getServiceToken();
             solicitudesClient.post()
                     .uri(path)
                     .contentType(MediaType.APPLICATION_JSON)
-                    .header("Authorization", "Bearer " + serviceToken)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .body(body)
+                    .header("Authorization", "Bearer " + token)
                     .retrieve()
                     .toBodilessEntity();
         } catch (Exception e) {
@@ -30,22 +32,22 @@ public class SolicitudesApiClient {
     }
 
     public void notificarContenedorEnTransito(Long rutaId) {
-        post("/contenedor-en-transito/" + rutaId);
+        post("/contenedor-en-transito/" + rutaId, null);
     }
 
     public void notificarContenedorEnDeposito(Long rutaId) {
-        post("/contenedor-en-deposito/" + rutaId);
+        post("/contenedor-en-deposito/" + rutaId, null);
     }
 
     public void notificarSolicitudEntregada(EntregaDTO entrega) {
-        post("/entregada/" + entrega);
+        post("/entregada/", entrega);
     }
 
     public void notificarSolicitudEnTransito(Long rutaId) {
-        post("/en-transito/" + rutaId);
+        post("/en-transito/" + rutaId, null);
     }
 
     public void notificarSolicitudCancelada(Long rutaId) {
-        post("/cancelada/" + rutaId);
+        post("/cancelada/" + rutaId, null);
     }
 }

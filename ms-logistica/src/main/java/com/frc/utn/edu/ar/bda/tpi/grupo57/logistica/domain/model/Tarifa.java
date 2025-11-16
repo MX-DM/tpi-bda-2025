@@ -3,6 +3,7 @@ package com.frc.utn.edu.ar.bda.tpi.grupo57.logistica.domain.model;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDate;
@@ -12,6 +13,7 @@ import java.time.LocalDate;
 @Entity
 @Table(name = "tarifa")
 @AllArgsConstructor
+@NoArgsConstructor
 public class Tarifa {
 
     @Id

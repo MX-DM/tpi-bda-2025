@@ -30,8 +30,6 @@ services:
       context: ..
       dockerfile: despliegue/Dockerfile.ms-solicitudes
     container_name: ${MS_SOLICITUDES_NAME}
-    ports:
-      - "${MS_SOLICITUDES_PORT}:8083"
     environment:
       SERVER_PORT: ${MS_SOLICITUDES_PORT}
       SPRING_DATASOURCE_URL: "jdbc:mysql://${MS_SOLICITUDES_DB_CONTAINER}:3306/${MS_SOLICITUDES_DB_NAME}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
@@ -62,11 +60,8 @@ services:
     environment:
       - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
       - MYSQL_DATABASE=${MS_SOLICITUDES_DB_NAME}
-      # No MYSQL_USER / MYSQL_PASSWORD si usas root
     volumes:
       - solicitudesdb_data:/var/lib/mysql
-    ports:
-      - "${MS_SOLICITUDES_DB_PORT}:3306"
     healthcheck:
         test: [ "CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD}" ]
         interval: 5s
@@ -83,13 +78,11 @@ services:
     build:
       context: ..
       dockerfile: despliegue/Dockerfile.ms-logistica
-    ports:
-      - "${MS_LOGISTICA_PORT}:8084"
     environment:
       SERVER_PORT: ${MS_LOGISTICA_PORT}
       SPRING_DATASOURCE_URL: "jdbc:mysql://${MS_LOGISTICA_DB_CONTAINER}:3306/${MS_LOGISTICA_DB_NAME}?useSSL=false&allowPublicKeyRetrieval=true"
-      SPRING_DATASOURCE_USERNAME: ${MS_LOGISTICA_DB_USER}
-      SPRING_DATASOURCE_PASSWORD: ${MS_LOGISTICA_DB_PASSWORD}
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       JPA_DDL_AUTO: ${JPA_DDL_AUTO}
       JPA_SHOW_SQL: ${JPA_SHOW_SQL}
       JPA_FORMAT_SQL: ${JPA_FORMAT_SQL}
@@ -98,9 +91,13 @@ services:
       KEYCLOAK_TOKEN_URL: "http://${API_GATEWAY_NAME}:${API_GATEWAY_PORT}/auth/realms/bda-realm/protocol/openid-connect/token"
       KEYCLOAK_CLIENT_ID: ms-logistica
       KEYCLOAK_CLIENT_SECRET: ms-logistica-secret
+      DISTANCE_MATRIX_API_KEY: ${DISTANCE_MATRIX_API_KEY}
+      API_SOLICITUDES_BASE_URL: "http://${API_GATEWAY_NAME}:${API_GATEWAY_PORT}/api/solicitudes"
     depends_on:
-      - logisticadb
-      - keycloak
+      logisticadb:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
     networks:
       - ${NETWORK_NAME}
 
@@ -111,10 +108,6 @@ services:
     environment:
       - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
       - MYSQL_DATABASE=${MS_LOGISTICA_DB_NAME}
-      - MYSQL_USER=${MS_LOGISTICA_DB_USER}
-      - MYSQL_PASSWORD=${MS_LOGISTICA_DB_PASSWORD}
-    ports:
-      - "${MS_LOGISTICA_DB_PORT}:3306"
     volumes:
       - logisticadb_data:/var/lib/mysql
       - ./mysql/logistica-init.sql:/docker-entrypoint-initdb.d/init.sql
@@ -140,8 +133,6 @@ services:
       retries: 60
     volumes:
       - ./keycloak:/opt/keycloak/data/import:ro
-    ports:
-      - "${KEYCLOAK_PORT}:8080"
     environment:
       KEYCLOAK_ADMIN: admin
       KEYCLOAK_ADMIN_PASSWORD: admin
@@ -170,8 +161,6 @@ services:
       interval: 5s
       timeout: 3s
       retries: 20
-    ports:
-      - "${KEYCLOAK_DB_PORT}:3306"
     networks:
       - ${NETWORK_NAME}
 

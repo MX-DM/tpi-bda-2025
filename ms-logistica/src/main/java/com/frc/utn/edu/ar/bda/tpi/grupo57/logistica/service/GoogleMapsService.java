@@ -35,14 +35,14 @@ public class GoogleMapsService {
                 latOrigen, lngOrigen, latDestino, lngDestino, apiKey
         );
 
-        Map<String, Object> response = webClient.get()
+        Map response = webClient.get()
                 .uri(url)
                 .retrieve()
                 .bodyToMono(Map.class)
                 .block();
 
         if (response == null || !response.containsKey("rows")) {
-            return new RouteMetrics(0, 0);
+            return new RouteMetrics((double) 0, 0);
         }
 
         try {
@@ -54,13 +54,13 @@ public class GoogleMapsService {
             Map<String, Object> distance = (Map<String, Object>) firstElement.get("distance");
             Map<String, Object> duration = (Map<String, Object>) firstElement.get("duration");
 
-            double distanciaKm = ((Number) distance.get("value")).doubleValue() / 1000.0;
+            Double distanciaKm = ((Number) distance.get("value")).doubleValue() / 1000.0;
             Integer duracionSeg = ((Integer) duration.get("value"));
             return new RouteMetrics(distanciaKm, duracionSeg);
 
         } catch (Exception e) {
             System.err.println("Error parseando respuesta de Google Distance Matrix: " + e.getMessage());
-            return new RouteMetrics(0, 0);
+            return new RouteMetrics((double) 0, 0);
         }
     }
 }

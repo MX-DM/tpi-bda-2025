@@ -39,7 +39,6 @@ class CostCalculatorServiceTest {
         tramo.setDestino(destino);
         tramo.setDistanciaKm(500.0);
         tramo.setEstadiaDias(1); // 1 día de estadía
-        tramo.setTiempoEstimadoMinutos(600);
 
         // --- Cálculo ---
         BigDecimal costo = service.calcularCostoTramo(tramo, 1000.0, 10.0, avg, tarifa);

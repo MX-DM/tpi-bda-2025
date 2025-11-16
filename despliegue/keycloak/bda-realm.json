@@ -62,16 +62,42 @@
     },
 
     {
-      "username": "pabloclavo",
+      "username": "operador",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "System",
+      "lastName": "Operador",
+      "email": "operador@bda.local",
+      "credentials": [
+        { "type": "password", "value": "operador", "temporary": false }
+      ],
+      "realmRoles": ["OPERADOR"]
+    },
+
+    {
+      "username": "cliente",
       "enabled": true,
       "emailVerified": true,
       "firstName": "Pablo",
       "lastName": "Clavo",
       "email": "pabloclavo@gmail.bda",
       "credentials": [
-        { "type": "password", "value": "pabloclavo", "temporary": false }
+        { "type": "password", "value": "cliente", "temporary": false }
       ],
       "realmRoles": ["CLIENTE"]
+    },
+
+    {
+      "username": "transportista",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Trans",
+      "lastName": "Portista",
+      "email": "transportista@gmail.bda",
+      "credentials": [
+        { "type": "password", "value": "transportista", "temporary": false }
+      ],
+      "realmRoles": ["TRANSPORTISTA"]
     },
 
     {

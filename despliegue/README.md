@@ -6,9 +6,8 @@
 
 2)  Comando para levantar todo:
 ```bash
-docker compose up --build api-gateway ms-solicitudes solicitudesdb keycloak keycloakdb
+docker compose up --build
 ```
-Especifíco qué levantar en el build porque ms-logistica no está listo todavía y seguramente traiga fallas que no incumben en este momento.
 
 3) Si querés hacer cambios tenes que desde la misma terminal que ejecutaste el comando del punto 2:
 ```bash
@@ -18,5 +17,5 @@ Y luego borrar los volúmenes creados para volver a poder ejecutar los comandos 
 ```bash
 docker compose down -v
 ```
-Esto se debe a que ms-solicitudes carga la base de datos cuando se lo levanta y se producen fallos internos si intenta cargar la base de datos de nuevo (que ya fue seedeada anteriormente).
+Esto se debe a que ms-solicitudes y ms-logistica cargan la base de datos cuando se lo levanta y se producen fallos internos si intentan cargar la base de datos de nuevo (que ya fue seedeada anteriormente).
 

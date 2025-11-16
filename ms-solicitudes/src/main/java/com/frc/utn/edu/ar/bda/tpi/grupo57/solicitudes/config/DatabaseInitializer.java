@@ -57,6 +57,11 @@ public class DatabaseInitializer implements CommandLineRunner {
         estadoSolicitudService.obtenerOCrear(estadoSolicitudCancelada);
         estadoSolicitudService.obtenerOCrear(estadoSolicitudEntregada);
 
+        EstadoContenedor estadoContenedorEnBorrador = new EstadoContenedor(
+                EstadoContenedor.EnBorrador,
+                "El contenedor está EN BORRADOR, el cliente debe confirmar la solicitud."
+        );
+
         EstadoContenedor estadoContenedorEnEspera = new EstadoContenedor(
                 EstadoContenedor.EnEspera,
                 "El contenedor está EN ESPERA de ser recogido en el origen."
@@ -82,6 +87,7 @@ public class DatabaseInitializer implements CommandLineRunner {
                 "El contenedor está CANCELADO porque sufrió un robo o perdida por mala logística."
         );
 
+        estadoContenedorService.obtenerOCrear(estadoContenedorEnBorrador);
         estadoContenedorService.obtenerOCrear(estadoContenedorEnEspera);
         estadoContenedorService.obtenerOCrear(estadoContenedorEnTransito);
         estadoContenedorService.obtenerOCrear(estadoContenedorEnDeposito);

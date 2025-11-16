@@ -14,13 +14,13 @@ import java.math.RoundingMode;
 public class CostCalculatorService {
 
     public BigDecimal calcularCostoTramo(Tramo tramo,
-                                        double pesoKg,
-                                        double volumenM3,
+                                        Double pesoKg,
+                                         Double volumenM3,
                                         DatosCamionCalculo camion,
                                         Tarifa tarifa) {
 
-        double distanciaKm = tramo.getDistanciaKm();
-        int estadiaDias = tramo.getEstadiaDias() != null ? tramo.getEstadiaDias() : 0;
+        Double distanciaKm = tramo.getDistanciaKm();
+        Integer estadiaDias = tramo.getEstadiaDias() != null ? tramo.getEstadiaDias() : 0;
 
         BigDecimal dist = BigDecimal.valueOf(distanciaKm);
         BigDecimal peso = BigDecimal.valueOf(pesoKg);

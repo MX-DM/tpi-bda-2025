@@ -34,4 +34,5 @@ public interface TramoRepository extends JpaRepository<Tramo, Long> {
     """)
     Optional<Tramo> findTramoActualByRutaId(@Param("rutaId") Long rutaId);
 
+    List<Tramo> findAllByTransportistaId(Long transportistaId);
 }
