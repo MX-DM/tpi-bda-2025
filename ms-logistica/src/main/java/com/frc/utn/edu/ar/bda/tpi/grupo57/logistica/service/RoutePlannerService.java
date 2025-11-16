@@ -175,6 +175,7 @@ public class RoutePlannerService {
         ruta.setPesoContenedorKg(req.pesoKg);
         ruta.setVolumenContenedorM3(req.volumenM3);
         System.out.println(ruta.getId());
+        // fijate que me tenes que retornar la ruta que te devuelve el SAVE porque si no no tiene id (creo)
         rutaRepository.save(ruta);
 
         return ruta;
