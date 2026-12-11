@@ -1,0 +1,180 @@
+services:
+  # =====================================================
+  # API GATEWAY
+  # =====================================================
+  api-gateway:
+    container_name: ${API_GATEWAY_NAME}
+    build:
+      context: ..
+      dockerfile: despliegue/Dockerfile.gateway
+    ports:
+      - "${API_GATEWAY_PORT}:8080"
+    depends_on:
+      - keycloak
+      - ms-solicitudes
+      - ms-logistica
+    networks:
+      - ${NETWORK_NAME}
+    environment:
+      SERVER_PORT: ${API_GATEWAY_PORT}
+      URL_MS_SOLICITUDES: ${URL_MS_SOLICITUDES}
+      URL_MS_LOGISTICA: ${URL_MS_LOGISTICA}
+      URL_KEYCLOAK: ${URL_KEYCLOAK}
+      KEYCLOAK_ISSUER_URI: "${URL_KEYCLOAK}/realms/bda-realm"
+
+  # =====================================================
+  # MICROSERVICIO: SOLICITUDES
+  # =====================================================
+  ms-solicitudes:
+    build:
+      context: ..
+      dockerfile: despliegue/Dockerfile.ms-solicitudes
+    container_name: ${MS_SOLICITUDES_NAME}
+    environment:
+      SERVER_PORT: ${MS_SOLICITUDES_PORT}
+      SPRING_DATASOURCE_URL: "jdbc:mysql://${MS_SOLICITUDES_DB_CONTAINER}:3306/${MS_SOLICITUDES_DB_NAME}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      JPA_DDL_AUTO: ${JPA_DDL_AUTO}
+      JPA_SHOW_SQL: ${JPA_SHOW_SQL}
+      JPA_FORMAT_SQL: ${JPA_FORMAT_SQL}
+      # Keycloak vía gateway
+      KEYCLOAK_ISSUER_URI: "${URL_KEYCLOAK}/realms/bda-realm"
+      KEYCLOAK_TOKEN_URL: "http://${API_GATEWAY_NAME}:${API_GATEWAY_PORT}/auth/realms/bda-realm/protocol/openid-connect/token"
+      KEYCLOAK_CLIENT_ID: ms-solicitudes
+      KEYCLOAK_CLIENT_SECRET: ms-solicitudes-secret
+      API_LOGISTICA_BASE_URL: "http://${API_GATEWAY_NAME}:${API_GATEWAY_PORT}/api/logistica"
+    depends_on:
+      solicitudesdb:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+    networks:
+      - ${NETWORK_NAME}
+
+
+  solicitudesdb:
+    image: mysql:8.0
+    container_name: ${MS_SOLICITUDES_DB_CONTAINER}
+    restart: always
+    environment:
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
+      - MYSQL_DATABASE=${MS_SOLICITUDES_DB_NAME}
+    volumes:
+      - solicitudesdb_data:/var/lib/mysql
+    healthcheck:
+        test: [ "CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD}" ]
+        interval: 5s
+        timeout: 3s
+        retries: 20
+    networks:
+      - ${NETWORK_NAME}
+
+  # =====================================================
+  # MICROSERVICIO: LOGISTICA
+  # =====================================================
+  ms-logistica:
+    container_name: ${MS_LOGISTICA_NAME}
+    build:
+      context: ..
+      dockerfile: despliegue/Dockerfile.ms-logistica
+    environment:
+      SERVER_PORT: ${MS_LOGISTICA_PORT}
+      SPRING_DATASOURCE_URL: "jdbc:mysql://${MS_LOGISTICA_DB_CONTAINER}:3306/${MS_LOGISTICA_DB_NAME}?useSSL=false&allowPublicKeyRetrieval=true"
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      JPA_DDL_AUTO: ${JPA_DDL_AUTO}
+      JPA_SHOW_SQL: ${JPA_SHOW_SQL}
+      JPA_FORMAT_SQL: ${JPA_FORMAT_SQL}
+      # Keycloak vía gateway
+      KEYCLOAK_ISSUER_URI: "${URL_KEYCLOAK}/realms/bda-realm"
+      KEYCLOAK_TOKEN_URL: "http://${API_GATEWAY_NAME}:${API_GATEWAY_PORT}/auth/realms/bda-realm/protocol/openid-connect/token"
+      KEYCLOAK_CLIENT_ID: ms-logistica
+      KEYCLOAK_CLIENT_SECRET: ms-logistica-secret
+      DISTANCE_MATRIX_API_KEY: ${DISTANCE_MATRIX_API_KEY}
+      API_SOLICITUDES_BASE_URL: "http://${API_GATEWAY_NAME}:${API_GATEWAY_PORT}/api/solicitudes"
+    depends_on:
+      logisticadb:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+    networks:
+      - ${NETWORK_NAME}
+
+  logisticadb:
+    container_name: ${MS_LOGISTICA_DB_CONTAINER}
+    image: mysql:8.0
+    restart: always
+    environment:
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
+      - MYSQL_DATABASE=${MS_LOGISTICA_DB_NAME}
+    volumes:
+      - logisticadb_data:/var/lib/mysql
+      - ./mysql/logistica-init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MS_LOGISTICA_DB_PASSWORD}" ]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks:
+      - ${NETWORK_NAME}
+
+  # =====================================================
+  # KEYCLOAK
+  # =====================================================
+  keycloak:
+    container_name: ${KEYCLOAK_CONTAINER}
+    image: quay.io/keycloak/keycloak:24.0.1
+    command: start-dev --import-realm
+    healthcheck:
+      test: [ "CMD-SHELL", "curl -fsS http://localhost:8080/health/ready || exit 1" ]
+      interval: 5s
+      timeout: 3s
+      retries: 60
+    volumes:
+      - ./keycloak:/opt/keycloak/data/import:ro
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+      KC_DB: mysql
+      KC_DB_URL: jdbc:mysql://keycloakdb:3306/keycloak?useSSL=false&allowPublicKeyRetrieval=true
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: keycloakpw
+    depends_on:
+      keycloakdb:
+          condition: service_healthy
+    networks:
+      - ${NETWORK_NAME}
+
+  keycloakdb:
+    container_name: ${KEYCLOAK_DB_CONTAINER}
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: keycloak
+      MYSQL_USER: keycloak         # <- usuario NO root
+      MYSQL_PASSWORD: keycloakpw
+      MYSQL_ROOT_PASSWORD: rootpw  # <- root se define con esta var
+    volumes:
+      - keycloakdb_data:/var/lib/mysql
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost", "-pkeycloakpw" ]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks:
+      - ${NETWORK_NAME}
+
+# =====================================================
+# RED COMPARTIDA
+# =====================================================
+networks:
+  contenedores-net:
+    driver: bridge
+
+# =====================================================
+# VOLUMENES
+# =====================================================
+volumes:
+  keycloakdb_data:
+  solicitudesdb_data:
+  logisticadb_data:
